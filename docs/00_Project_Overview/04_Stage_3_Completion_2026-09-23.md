@@ -1,7 +1,7 @@
 # Stage 3 Completion: VLAN Segmentation and New SSIDs
 
 **Completion date:** September 23, 2026  
-**Status:** Initial Stage 3 completion, passing tests, and configuration backups were reported by the project owner. Later cleanup is reviewed below; post-cleanup tests and refreshed backups were not separately reported.  
+**Status:** The owner reported Stage 3 completion, passing tests, and configuration backups. The evidence below describes the September 23 cleanup. See [later follow-up](#later-follow-up) for management retesting and Lab SSID removal.
 **Documentation revision:** Revision 2 — cleanup captures from 23:43–23:46 on September 23 reviewed and sanitized. The earlier evidence is retained as history.  
 **Scope:** Documentation review only. No live configuration changes or independent network retest.
 
@@ -147,17 +147,17 @@ All seven entries show WPA-Personal and Portal disabled. The status page shows t
 
 C08 closes the prior observation that the AP Guest Network feature was disabled: it is now **Enable** for both VLAN 60 entries. It shows zero Guest clients at that instant. A same-VLAN or cross-band peer-isolation test is still a distinct validation result; no new test output was supplied. The earlier gateway-denial logs remain useful historical firewall evidence.
 
-### Lab VLAN tagging requires clarification
+### Lab VLAN tagging on September 23
 
 C08 replaces the earlier Lab VLAN 90 value with **Disable in the VLAN ID column**. That label does not establish that the SSID has been disabled or removed. Its zero-client count is also not proof of that. TP-Link separates wireless VLAN tagging from SSID Broadcast, and describes untagged client traffic when no wireless VLAN tag is assigned. See the [TP-Link standalone EAP configuration guide](https://www.tp-link.com/us/configuration-guides/configuring_eap_standalone_eap/).
 
 **Conditional risk, not a tested outcome:** Port 2 is the planned AP connection and still has PVID 10 in C07. If the Lab SSID remains connectable and its frames reach that port untagged, they may be assigned to Management VLAN 10. TP-Link describes this PVID handling in its [switch management guide, Port Settings](https://static.tp-link.com/upload/manual/2026/202602/20260228/1900002158_Manage%20Switches%20via%20the%20Omada%20Controller_6.1.0.pdf#page=30). The physical cable, complete tagging configuration, Lab association, addressing, and reachability were not tested in this review.
 
-The documentation therefore keeps Lab availability and placement **unresolved**. If the intended state is off, use an actual WLAN disable control or remove the Lab entry and document the result. If it should be usable, retain the planned VLAN 90 mapping and validate its isolation. No live change has been made during this review.
+The September 23 captures left Lab availability unresolved. The owner later reported removing the SSID, as recorded in [later follow-up](#later-follow-up).
 
-## Cleanup review and remaining follow-up
+## September 23 cleanup review
 
-| Item | Current status | Remaining record/action |
+| Item | Status at the time | Remaining record/action at the time |
 |---|---|---|
 | Temporary MGMT permits | **Resolved in visible rule list** | C02 shows both legacy permits and the temporary firewall HTTPS permit removed |
 | Transitional admin address | **Removed from displayed alias** | C03 contains only `10.10.20.110`; save/persistence is not independently shown |
@@ -203,11 +203,11 @@ All **31** derivatives have embedded metadata removed. **25** contain visible ma
 
 The manifest records original filenames, source/output SHA-256 hashes, and mask coordinates. This is a local documentation revision for owner review. No changes were committed or pushed, and no network settings were changed.
 
-## Next implementation stage
+## Later follow-up
 
-**Stage 4 — NucBox hypervisor and VMs** remains next. Start with hardware/storage inventory, resolve the Lab placement/availability question, and confirm Port 3 tagging behavior before the hypervisor connection. Record post-cleanup tests and refreshed configuration backups. The [build-phase plan](02_Build_Phases.md) calls this Phase 3 because it uses a different numbering scheme.
+On September 26, the owner reported that all three management pages opened and configuration exports were saved before the checks. The owner then removed the unused Lab SSID and confirmed normal Wi-Fi still worked. VLAN 90 remains reserved for future lab use. A complete post-cleanup segmentation or guest peer-isolation retest is still unrecorded.
 
-The four application VMs, Omada Controller adoption, application deployment, public-project migration, and SOC monitoring remain planned until separately implemented and validated.
+Stage 4 brought Proxmox online. The [December 9 deployment checkpoint](05_NucBox_and_Service_Deployment_2026-12-09.md) records the later Port 3 change, public-project migration, and Nextcloud deployment. The [build-phase plan](02_Build_Phases.md) uses a separate numbering scheme.
 
 ## Current cleanup screenshot gallery
 

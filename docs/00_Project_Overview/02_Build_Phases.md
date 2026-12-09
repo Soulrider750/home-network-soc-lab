@@ -1,6 +1,6 @@
 # Build Phases and Step-by-Step Plan
 
-The four-VM architecture is a target state, not a claim that the services have been moved. Keep the existing live KEV origin in service until the NucBox replacement passes its own acceptance checks.
+The four-VM architecture is the target. The [December 9 deployment checkpoint](05_NucBox_and_Service_Deployment_2026-12-09.md) records which parts of the plan have been delivered and tested. The implementation stages in the history use separate numbering for preparation and cutover.
 
 ## Phase 1: Confirm the design
 
@@ -11,12 +11,16 @@ The four-VM architecture is a target state, not a claim that the services have b
 
 ## Phase 2: OPNsense and switching
 
+The [Stage 3 record](04_Stage_3_Completion_2026-09-23.md) documents the VLAN and SSID cutover, configuration backups, and outstanding cleanup checks.
+
 - Configure OPNsense WAN, trunk, VLAN gateways, DHCP/DNS, VPN, and default-deny inter-VLAN rules, including VLAN 81.
 - Configure Omada switch Port 3 as the NucBox trunk for VLANs 10, 30, 70, 80, and 81; map SSIDs and access ports. Reserve a Management VLAN address for the Omada Controller container.
 - Validate each zone's addressing, allowed traffic, denied traffic, and OPNsense logs before hosting services.
 - Export OPNsense and Omada configuration backups.
 
 ## Phase 3: NucBox hypervisor and VMs
+
+Proxmox, the VLAN-aware bridge, and the Public Projects and Nextcloud VMs are in service. Host restart behavior, remaining VM capacity, and Omada Controller adoption are open.
 
 - Install and harden a virtualization platform such as Proxmox VE; keep management on VLAN 10 only.
 - Configure a VLAN-aware virtual bridge on the single NucBox Ethernet trunk. Give each application VM only its assigned VLAN.
@@ -26,21 +30,21 @@ The four-VM architecture is a target state, not a claim that the services have b
 
 ## Phase 4: Private applications and SOC
 
-- Deploy Nextcloud with its database and cache inside the Nextcloud VM; allow approved local and VPN clients only.
-- Deploy Jellyfin in the Media/internal-services VM; allow approved local and VPN clients only.
+Nextcloud is deployed with its database and cache in VM 101. Trusted HTTPS and dedicated OpenVPN access passed the initial client tests.
+
+- Resume Jellyfin in the Media/internal-services VM once a NAS is available for the media library. Verify VLAN 30 and host capacity before sizing the VM. Plan local playback for approved Trusted and Media clients, with VPN playback evaluated separately.
 - Deploy Wazuh in the SOC VM and onboard OPNsense, the hypervisor, guests, NGINX, applications, and Docker events through narrow log-ingestion rules.
 - Test private access, blocked public access, guest boundaries, and backup/restore for each workload.
 
 ## Phase 5: Public projects
 
-- Stage the portfolio and the KEV dashboard in the Public-projects VM with NGINX and a dedicated outbound `cloudflared` connector.
-- Configure public hostnames in Cloudflare Tunnel; do not open WAN forwards to these websites.
-- Test Cloudflare egress, both HTTPS sites, origin and application logs, and blocked access from VLAN 81 into personal-data or management zones.
-- Migrate the KEV dashboard only after its source, data, images, schedules, backup, and rollback checks are complete. Verify the public hostname before retiring the old origin.
+The portfolio and KEV dashboard moved to VM 100 during the hypervisor rollout. Both public HTTPS sites passed checks through their separate outbound Cloudflare Tunnel connectors. The KEV manual refresh passed and the timer was enabled.
+
+- Confirm scheduled refresh execution, origin and application logs, recovery coverage, and blocked access from VLAN 81 into personal-data and management zones.
 
 ## Phase 6: Security validation and portfolio evidence
 
-- Verify VPN-only paths for Nextcloud and Jellyfin and management-only paths for Wazuh, infrastructure, and the Omada Controller. Test controller backup/restore and device adoption recovery.
+- Verify off-LAN VPN-only access and allowed local paths for private applications. Verify management-only paths for Wazuh, infrastructure, and the Omada Controller. Test controller backup/restore and device adoption recovery.
 - Run authorized, controlled Attack Lab tests against approved targets, with temporary test resources separate from the four service VMs.
 - Capture sanitized firewall, tunnel, VM, application, Wazuh, and restore evidence.
 - Document deviations, measured capacity, recovery limits, and lessons learned.

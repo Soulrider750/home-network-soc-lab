@@ -1,26 +1,26 @@
 # Segmented Home Network and SOC Monitoring Lab
 
-![Project status](https://img.shields.io/badge/status-Stage%203%20complete%20%7C%20owner%20validated-2563eb)
+![Project status](https://img.shields.io/badge/status-Proxmox%20%7C%20public%20sites%20%7C%20private%20Nextcloud-2563eb)
 ![Focus](https://img.shields.io/badge/focus-network%20security%20%7C%20SOC-0f172a)
 
-> **Current milestone:** Stage 3 — VLAN segmentation and new SSIDs complete, as confirmed by the project owner on September 23, 2026. All stage tests passed and configuration backups were created. The updated evidence package contains 31 sanitized screenshots supporting selected configuration, management-access, and firewall-block results; the four-VM deployment and service migration remain planned.
+> **December 9, 2026:** Proxmox is running on the NucBox. The portfolio and CISA KEV dashboard moved to VLAN 81, and Nextcloud passed private LAN and VPN access checks on VLAN 80. Jellyfin is on hold until a NAS is available for the media library. See the [deployment checkpoint](docs/00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) for results and remaining work.
 
 ## Project summary
 
 ![Planned four-VM NucBox topology](assets/diagrams/logical_topology_final.png)
 
-This project implements a segmented home network and plans public cybersecurity portfolio services, private home services, and a SOC monitoring lab. OPNsense routes and filters traffic between VLANs; the Omada switch and access point carry the wired and wireless zones. The NucBox is planned to use a VLAN-aware hypervisor and four persistent VMs.
+This project uses a segmented home network for public cybersecurity portfolio services and private home services, with SOC monitoring planned. OPNsense routes and filters traffic between VLANs. The Omada switch and access point carry the wired and wireless zones. Proxmox on the NucBox uses a VLAN-aware bridge, with two of the four planned persistent VMs deployed.
 
-| NucBox VM | Planned workloads | VLAN | Access |
+| NucBox VM | Workloads | VLAN | Status and access |
 |---|---|---:|---|
-| **Public projects** | CISA KEV dashboard, personal portfolio, NGINX, Cloudflare Tunnel connector | **81** Public-project DMZ | Public sites through an outbound tunnel |
-| **Nextcloud** | Nextcloud, database, cache, any local proxy needed for the app | **80** Nextcloud app zone | Approved Trusted/VPN clients |
-| **Media/internal services** | Jellyfin and separately reviewed private services | **30** Servers | Approved Trusted/Media/VPN clients |
-| **SOC** | Wazuh manager, indexer, dashboard, supporting components | **70** SOC | Restricted dashboard and log ingestion |
+| **Public Projects · VM 100** | CISA KEV dashboard, personal portfolio, NGINX, Cloudflare Tunnel connectors | **81** Public-project DMZ | Deployed. Each site uses its own outbound tunnel. |
+| **Nextcloud · VM 101** | Nextcloud, MariaDB, Redis, and Caddy | **80** Nextcloud app zone | Deployed. HTTPS from Trusted and through the dedicated Nextcloud VPN. |
+| **Media/internal services** | Jellyfin and separately reviewed private services | **30** Servers | Jellyfin on hold pending NAS storage. Approved Trusted and Media clients are planned. |
+| **SOC** | Wazuh manager, indexer, and dashboard | **70** SOC | Planned. Restricted dashboard and log ingestion. |
 
-Docker Compose is planned **inside** the Linux VMs. The NucBox hypervisor's management address stays on VLAN 10. The Omada Controller is planned in a separate NucBox management container on VLAN 10; its resource allocation still needs hardware validation. Temporary Attack Lab systems are outside these four persistent NucBox VMs. The broader plan also includes NGINX, `cloudflared`, Nextcloud's database/cache, and Wazuh's supporting components in their respective VMs. AdGuard DNS, Uptime Kuma, CrowdSec/Fail2Ban-style controls, and additional sensing are later candidates that require separate placement and capacity decisions.
+Docker Compose runs inside the deployed Linux VMs. Proxmox management stays on VLAN 10. The Omada Controller is planned in a separate management container on VLAN 10, pending capacity validation. Temporary Attack Lab systems are outside the four persistent VM roles. AdGuard DNS, Uptime Kuma, CrowdSec/Fail2Ban-style controls, and additional sensing are later candidates that require separate placement and capacity decisions.
 
-The planned NucBox has an Intel Core i9-13900HK, 32 GB DDR5 RAM, and a 1 TB SSD (owner-provided specifications). The exact NucBox SKU, usable storage, virtualization support, and workload capacity still need validation. The live KEV dashboard remains on its separately documented Ubuntu deployment until a tested migration is complete; this repository does not claim that the four-VM design is already running.
+The owner-provided NucBox specifications are an Intel Core i9-13900HK, 32 GB DDR5 RAM, and a 1 TB SSD. Usable storage and headroom for the remaining workloads still need measurement.
 
 ## Network and trust boundaries
 
@@ -43,15 +43,13 @@ The one-NIC NucBox connects to an Omada switch trunk. A VLAN-aware virtual bridg
 ## Public and private access
 
 ```text
-Public visitor → Cloudflare HTTPS → outbound tunnel
-               → Public-projects VM, VLAN 81 → NGINX → KEV / portfolio
+Public visitor → Cloudflare HTTPS → site-specific outbound tunnel
+               → Public Projects VM, VLAN 81 → KEV or portfolio origin
 
-Approved local or VPN user → OPNsense → Nextcloud VM, VLAN 80
-Approved local or VPN user → OPNsense → Jellyfin VM, VLAN 30
-Approved admin or VPN user → Management (including Omada Controller) / SOC interfaces
+Trusted client or dedicated Nextcloud VPN → OPNsense → Nextcloud HTTPS, VLAN 80
 ```
 
-The public-project connector needs only its own site origins and documented Cloudflare egress, including UDP/TCP 7844. The KEV and portfolio websites need no inbound WAN port forward or static public IP when published exclusively through that tunnel. Nextcloud and Jellyfin remain private; Wazuh, Docker, OPNsense, Omada, and hypervisor management receive no public hostname. Cloudflare Tunnel publication alone does not authenticate visitors.
+Each public-project connector needs only its own site origin and documented Cloudflare egress, including UDP/TCP 7844. The KEV and portfolio websites need no inbound WAN port forward or static public IP when published through their outbound tunnels. The dedicated Nextcloud VPN permits TCP 443 to the Nextcloud host. Jellyfin's private access and any remote playback will be evaluated separately when deployment resumes.
 
 Cloudflare's [public-route guidance](https://developers.cloudflare.com/tunnel/concepts/routing/) calls for a specific paid service to serve video and other large files. VPN access avoids designing Jellyfin streaming or private Nextcloud transfers around the ordinary public tunnel.
 
@@ -59,21 +57,19 @@ Cloudflare's [public-route guidance](https://developers.cloudflare.com/tunnel/co
 
 Wazuh is planned to ingest OPNsense events, hypervisor and guest activity, NGINX and application logs, Docker events, and selected file-integrity changes. OPNsense sees the encrypted public tunnel connection, so public HTTP visibility depends on origin and application logs.
 
-All four VMs share the NucBox's physical failure risk. Keep each VM's data, deployment files, and credentials separate; make application-consistent off-host backups and test restores. Measure CPU, RAM, disk, Wazuh retention, and Jellyfin transcoding before assigning resources or deciding whether a second host is needed. A later ThinkCentre could host the public-projects VM while retaining its VLAN 81 policy and public hostnames after a verified cutover.
+The deployed VMs share the NucBox's physical failure risk. The owner reported a tested Nextcloud restore and off-host backup copies. Automated network backups are deferred. CPU, RAM, disk, Wazuh retention, and Jellyfin transcoding still need measurement before allocating resources to the remaining services. A later ThinkCentre could host the Public Projects VM while retaining its VLAN 81 policy and public hostnames after a verified cutover.
 
-## Implementation Status
+## Stage 3 network cutover
 
-**Updated:** September 23, 2026
+**September 23, 2026 · VLAN segmentation and new SSIDs complete**
 
-**Current milestone:** Stage 3 — VLAN segmentation and new SSIDs complete
-
-The project owner confirmed Stage 3 completion, successful completion of all stage tests, and creation of configuration backups on September 23. Parrot OS currently has access to the management infrastructure. The fresh cleanup captures show authenticated management pages at `10.10.10.1` (OPNsense), `10.10.10.2` (switch), and `10.10.10.3` (AP). The current Parrot client address is not shown.
+The project owner confirmed Stage 3 completion, successful completion of all stage tests, and creation of configuration backups on September 23. The September cleanup captures show authenticated management pages at `10.10.10.1` (OPNsense), `10.10.10.2` (switch), and `10.10.10.3` (AP) from Parrot OS.
 
 During the earlier Step 9 validation, Parrot at `10.10.10.110` could not open the legacy switch and AP management pages. Correcting the firewall rule destination to `LEGACY_INFRA` and enabling the AP's Layer-3 Accessibility restored access. The owner confirmed approximately 10 minutes of troubleshooting with no household connectivity impact. Addresses in that incident describe the intermediate migration state, not an inventory of final management addresses.
 
 The [management-access troubleshooting record](docs/06_Hardening_Backup_and_Operations/incidents/2026-09-23-mgmt-to-legacy-management-access.md) preserves the earlier failure and recovery. The [Stage 3 completion record](docs/00_Project_Overview/04_Stage_3_Completion_2026-09-23.md) records the owner-reported milestone, the new Parrot configuration evidence, and selected earlier process results. All screenshot assets in this review copy have been sanitized, including the nine historical incident images; actual wireless names are represented by functional roles. Later logs directly show blocked firewall-access attempts from Trusted, Media, and Guest. They do not individually demonstrate every inter-VLAN or guest peer-isolation test.
 
-The owner subsequently reported legacy cleanup. The fresh captures confirm removal of both temporary legacy permits and the temporary MGMT firewall-HTTPS permit, show only `10.10.20.110` in the `ADMIN_HOSTS` edit form, and show Guest Network enabled on both Guest bands. The alias form does not establish save/persistence. The Lab entry now shows VLAN ID **Disable**, which does not establish that the WLAN is off; this needs clarification before Lab use. Switch membership/PVID details remain unchanged. Post-cleanup testing and refreshed backups were not separately confirmed. The [revised completion record](docs/00_Project_Overview/04_Stage_3_Completion_2026-09-23.md) distinguishes resolved observations from remaining follow-up.
+The September cleanup captures show removal of both temporary legacy permits and the temporary MGMT firewall-HTTPS permit. The `ADMIN_HOSTS` edit form shows only `10.10.20.110`, and Guest Network is enabled on both Guest bands. The owner later confirmed all three management pages opened, the unused Lab SSID was removed, and normal Wi-Fi still worked. A full post-cleanup segmentation retest is unrecorded. See the [completion record](docs/00_Project_Overview/04_Stage_3_Completion_2026-09-23.md) for evidence and remaining follow-up.
 
 Pre-VLAN internet performance was measured using [Measurement Lab](https://www.measurementlab.net/) on September 22, 2026:
 
@@ -90,32 +86,25 @@ Versions recorded on September 22 were OPNsense `26.7.4-1`, switch firmware `3.0
 
 The September 23 completion set includes an internet speed result of **868 Mbps download and 35 Mbps upload**. Its client, VLAN, connection medium, and test conditions are not shown, so it is not a controlled comparison with the earlier wired or wireless baselines.
 
-The next implementation stage is **Stage 4 — NucBox hypervisor and VMs**. Application hosting, Omada Controller adoption, and SOC monitoring are still planned. The build-phase document calls the hypervisor work Phase 3; the implementation-stage numbering includes earlier preparation and cutover as separate stages.
-
-Architecture diagrams and configuration plans describe the intended design unless explicitly labeled as implemented and validated.
-
-See the [September 22 progress report](docs/00_Project_Overview/03_Implementation_Progress_2026-09-22.md) for the historical pre-VLAN baseline and the [September 23 completion record](docs/00_Project_Overview/04_Stage_3_Completion_2026-09-23.md) for the current milestone.
+See the [September 22 progress report](docs/00_Project_Overview/03_Implementation_Progress_2026-09-22.md) for the pre-VLAN baseline and the [September 23 completion record](docs/00_Project_Overview/04_Stage_3_Completion_2026-09-23.md) for Stage 3 evidence and follow-up.
 
 ## Status and validation roadmap
 
-### Documented target design
+### Implemented and tested
 
-- [x] Four VM roles and separate public-project VLAN 81
-- [x] Private access plan for Nextcloud and Jellyfin
-- [x] Outbound tunnel plan for KEV and portfolio
-- [x] Revised network, firewall, service, SOC, and recovery plans
+- [x] Install Proxmox on the NucBox with VLAN 10 management and a VLAN-aware bridge
+- [x] Deploy Public Projects VM 100 on VLAN 81 and validate external HTTPS for KEV and the portfolio
+- [x] Deploy Nextcloud VM 101 on VLAN 80, validate direct Trusted HTTPS and off-LAN VPN access, and test desktop sync and phone access
 
 ### Still to implement and verify
 
-- [ ] Record the exact NucBox SKU; verify the i9-13900HK, 32 GB DDR5 RAM, 1 TB SSD, virtualization support, usable storage, and capacity for four VMs plus the Omada management container
+- [ ] Record the NucBox hardware and storage headroom for the remaining services, and verify VM startup after a host reboot
 - [ ] Adopt switch/AP into the Omada Controller during a separate change and repeat trunk, SSID, DHCP, management, and isolation tests
-- [ ] Install hypervisor with management on VLAN 10 and VLAN-aware bridge
-- [ ] Create and harden the four VMs in stages
-- [ ] Deploy and test Nextcloud, Jellyfin, Wazuh, and portfolio workloads
-- [ ] Stage and validate KEV migration without interrupting its current live deployment
-- [ ] Verify public HTTPS, private VPN paths, denied cross-zone access, logs, and backups
+- [ ] Resume the Jellyfin deployment after NAS storage is available and VLAN 30 readiness is verified
+- [ ] Deploy Wazuh on VLAN 70 and validate log onboarding
+- [ ] Confirm scheduled KEV refresh, broader cross-zone denials, and logging
 - [ ] Run authorized Attack Lab tests and capture sanitized evidence
-- [ ] Test off-host recovery and document measured limits
+- [ ] Document the reported Nextcloud restore scope and verify broader off-host recovery
 
 ## Documentation
 
@@ -125,6 +114,7 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [Build Phases](docs/00_Project_Overview/02_Build_Phases.md)
 - [Implementation Progress — September 22, 2026](docs/00_Project_Overview/03_Implementation_Progress_2026-09-22.md)
 - [Stage 3 Completion — September 23, 2026](docs/00_Project_Overview/04_Stage_3_Completion_2026-09-23.md)
+- [NucBox and Service Deployment — December 9, 2026](docs/00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md)
 
 ### Network design
 

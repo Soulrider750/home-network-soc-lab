@@ -2,20 +2,20 @@
 
 ## Status and scope
 
-This is the **planned** NucBox architecture. The four VMs, VLAN 81, and service migrations have not been validated or deployed as part of this documentation update. The live KEV dashboard currently has its own Ubuntu deployment; moving it to the NucBox is a separate, tested cutover.
+The NucBox runs Proxmox with the Public Projects and Nextcloud VMs deployed. The [December 9 checkpoint](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) records the cutovers and verification. The layout below includes the remaining planned workloads and capacity checks.
 
 The owner-provided host specifications are an Intel Core i9-13900HK, 32 GB DDR5 RAM, and a 1 TB SSD. Record the exact NucBox SKU and verify installed hardware, usable storage after the hypervisor and VM disks, and virtualization support before assigning resources. The 32 GB RAM and 1 TB SSD are shared across the hypervisor, four VMs, and Omada management container. Measure Wazuh indexing and retention, Nextcloud storage growth, Jellyfin transcoding and media storage, backup size, and total host headroom before committing to simultaneous operation. Build the four VMs in phases rather than assuming all workloads fit at once.
 
 ## Host and VM layout
 
-Use a virtualization platform such as Proxmox VE on the NucBox. Run Docker Compose **inside** the Linux application VMs, not as one shared Docker environment on the hypervisor. The hypervisor management interface belongs only on VLAN 10.
+Proxmox VE management is on VLAN 10. Docker Compose runs inside the Linux application VMs.
 
 | Persistent VM | Workloads and supporting components | VLAN | Access |
 |---|---|---:|---|
-| Public projects | CISA KEV dashboard, personal portfolio, NGINX web origin/reverse proxy, public-project Cloudflare Tunnel connector | 81 | Public websites through an outbound tunnel; no inbound WAN forward |
-| Nextcloud | Nextcloud app, database, cache, and any proxy specifically needed for it | 80 | Trusted clients or VPN; no public hostname in the baseline |
-| Media/internal services | Jellyfin and future private services after individual review | 30 | Trusted/Media clients and VPN |
-| SOC | Wazuh manager, indexer, dashboard, and supporting components | 70 | Restricted administration and log ingestion only |
+| Public Projects, VM 100 | CISA KEV dashboard, portfolio, NGINX origins, and separate outbound Cloudflare Tunnel connectors | 81 | Deployed. Public websites through their outbound tunnels. |
+| Nextcloud, VM 101 | Nextcloud, MariaDB, Redis, and Caddy | 80 | Deployed. HTTPS from Trusted or the dedicated Nextcloud VPN. |
+| Media/internal services | Jellyfin and future private services after individual review | 30 | Jellyfin on hold pending NAS storage. Approved local clients are planned. |
+| SOC | Wazuh manager, indexer, dashboard, and supporting components | 70 | Planned. Restricted administration and log ingestion only. |
 
 The Omada Controller is planned in a dedicated management container on the NucBox, with a VLAN 10 interface and no application VM interface. Its resource allocation and container compatibility still need validation against the actual hardware and selected controller version. Do not give an application VM a VLAN 10 interface merely to host the controller.
 

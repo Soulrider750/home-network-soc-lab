@@ -8,7 +8,7 @@ The Omada Controller is planned in a dedicated management container on the NucBo
 
 | Endpoint | Planned zone and access |
 |---|---|
-| Omada Controller container | NucBox, VLAN 10 Management; proposed reservation `10.10.10.10`, subject to conflict check |
+| Omada Controller container | NucBox, VLAN 10 Management. Reserve a free address after checking existing assignments. |
 | Omada switch | VLAN 10 management address; tagged trunk and client VLANs remain separate |
 | Omada AP | VLAN 10 management address; SSIDs map clients to their own VLANs |
 | Administrator | Approved admin device or VPN path to the controller UI only |

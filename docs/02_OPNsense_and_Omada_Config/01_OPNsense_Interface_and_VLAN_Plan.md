@@ -2,7 +2,7 @@
 
 ## Hardware and responsibilities
 
-The planned firewall is a Protectli Vault V1410 running OPNsense. It supplies WAN connectivity, VLAN gateways, DHCP/DNS, default-deny inter-VLAN policy, VPN access, and logs to Wazuh. The NucBox hypervisor and switch do not route between zones.
+The Protectli Vault V1410 runs OPNsense for WAN connectivity, VLAN gateways, DHCP/DNS, inter-VLAN firewall policy, and VPN access. Forwarding logs to Wazuh is planned. OPNsense handles inter-VLAN routing for the NucBox and switch.
 
 | Protectli port | Planned role |
 |---|---|
@@ -30,12 +30,12 @@ Create each interface and gateway on the OPNsense LAN trunk. Validate DHCP/reser
 
 ## WAN and remote access
 
-The KEV dashboard and portfolio use an outbound Cloudflare Tunnel from VLAN 81, so they need no public WAN port forward or static public IP. Nextcloud and Jellyfin are private local/VPN services. Do not forward their application ports, Wazuh, Docker, SSH, hypervisor, OPNsense GUI, switch, or AP management to WAN.
+The KEV dashboard and portfolio each use their own outbound Cloudflare Tunnel from VLAN 81. These tunnels provide the public web path. Nextcloud is private, and Jellyfin remains a private service plan. Keep application and infrastructure management ports off WAN.
 
-Plan WireGuard or another approved VPN on OPNsense for private remote access. Scope VPN clients to the Nextcloud, Jellyfin, and administrative paths they actually need. A VPN endpoint may need its own narrowly scoped WAN rule; confirm its protocol, port, and authentication design during implementation.
+The dedicated OpenVPN instance on OPNsense pushes a route to the Nextcloud host only (`/32`). Its client rule permits TCP 443 to that host. Approved Trusted clients use HTTPS directly. Jellyfin is on hold pending a NAS for the media library. Any later remote playback needs a separate access design that preserves the Nextcloud VPN scope. See the [deployment record](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) for test results.
 
 ## DNS and logging
 
-Use public DNS only for the two approved public-site hostnames mapped to the public-project tunnel. Resolve private Nextcloud and Jellyfin names through internal DNS or VPN DNS; do not assume a public hostname grants access control. Forward OPNsense firewall and VPN events to the Wazuh ingestion endpoint through a specific rule. Controller, switch, and AP management traffic should stay within VLAN 10 where possible; any cross-VLAN adoption exception must be limited to documented endpoints and ports.
+Use public DNS only for the two approved public-site hostnames mapped to their respective tunnels. Use internal or VPN DNS for private application names. Forward OPNsense firewall and VPN events to the Wazuh ingestion endpoint through a specific rule once it is deployed. Keep Controller, switch, and AP management traffic within VLAN 10 where possible, with cross-VLAN adoption exceptions limited to documented endpoints and ports.
 
 Export the OPNsense configuration after baseline setup and major policy changes, then test recovery.
