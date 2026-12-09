@@ -4,6 +4,8 @@
 
 Use default deny between VLANs. OPNsense is the inter-VLAN gateway. Replace broad zone-to-zone allows with source, destination, protocol, and port rules after each service endpoint is confirmed. No application VM should route between VLANs.
 
+Direct HTTPS access to Nextcloud worked from the Trusted VLAN. The dedicated OpenVPN instance pushes only the Nextcloud host route (`/32`), and its firewall rule permits TCP 443 to that host. Off-network Mac and Android tests succeeded with the VPN connected and failed with it disconnected. See the [deployment record](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) for the remaining isolation checks.
+
 ## WAN and tunnel policy
 
 | Source | Destination | Planned action | Purpose |
@@ -22,8 +24,9 @@ Cloudflare's required tunnel destinations can change; verify its current firewal
 |---|---|---|---|
 | Approved admin or VPN client | Management VLAN 10 | Allow selected admin ports | OPNsense, switch, AP, hypervisor, separate Omada Controller container |
 | Approved admin or VPN client | SOC VM, VLAN 70 | Allow dashboard/admin ports | Review alerts |
-| Approved Trusted or VPN client | Nextcloud VM, VLAN 80 | Allow application port only | Private file access |
-| Approved Trusted, Media, or VPN client | Jellyfin VM, VLAN 30 | Allow application port only | Private playback |
+| Approved Trusted client | Nextcloud VM, VLAN 80 | Allow TCP 443 only | Private local file access |
+| Dedicated Nextcloud OpenVPN client | Nextcloud host route (`/32`), VLAN 80 | Allow TCP 443 only | Private remote file access |
+| Approved Trusted or Media client | Jellyfin VM, VLAN 30 | Allow application port only after deployment | Private local playback. Remote access is a separate decision. |
 | Media VLAN 40 | Other Server VLAN services and Trusted VLAN | Block | Limit media-client reach |
 | Guest and IoT VLANs | Internal zones | Block by default | Prevent lateral access |
 | Public-projects VM, VLAN 81 | Nextcloud, Server, Trusted, Management, SOC dashboard | Block | Preserve public/personal boundary |

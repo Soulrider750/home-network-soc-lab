@@ -18,7 +18,7 @@
 | Port 8 | Access | 90 | Wired Attack Lab device |
 | SFP+ ports | Future | TBD | Expansion only after a documented need |
 
-Port 3 carries tagged VM VLANs and the Management VLAN; the hypervisor management address belongs only on VLAN 10. Verify native/untagged VLAN behavior and allowed VLAN lists on both ends so no VM is accidentally placed into another zone. Disable unused ports or assign them to unrouted VLAN 99.
+At the October Proxmox cutover, port 3 used untagged Management VLAN 10 with PVID 10. VLAN 81 was tagged on ports 1 and 3. The VLAN list above describes the full design. Verify both ends of the trunk before deploying additional workloads. Disable unused ports or assign them to unrouted VLAN 99.
 
 ## Wireless roles
 
@@ -51,10 +51,10 @@ The cleanup VLAN membership views still showed Port 3 absent from VLAN 99 and Po
 
 Earlier wireless configuration captures showed the Trusted role mapped to VLAN 20, Media to VLAN 40, IoT to VLAN 50, Guest to VLAN 60, and Attack Lab to VLAN 90. Cleanup status capture C08 (`234633`) still showed the first four mappings and showed the AP's `Guest Network` feature enabled for the Guest role on both bands. No guest peer-to-peer test was shown, so the capture does not prove same-VLAN client isolation.
 
-C08 reported the Attack Lab role's VLAN ID as `Disable`, which differs from both the earlier VLAN 90 capture and the intended VLAN 90 plan above. This indicates that VLAN tagging was disabled in that status view; it does not prove the SSID itself was off. The latest capture does not show the broadcast toggle, so it also does not establish whether that SSID remained hidden. VLAN 90 remains the intended plan unless the project owner changes it. The documentation review made no additional live configuration changes and was not an exhaustive audit. See the [Stage 3 completion report](../00_Project_Overview/04_Stage_3_Completion_2026-09-23.md) for the evidence history and limitations.
+C08 reported the Attack Lab role's VLAN ID as `Disable`. The owner subsequently reported removing the unused Lab SSID on September 26 and confirmed normal Wi-Fi still worked. VLAN 90 remains the planned zone for future lab use. See the [Stage 3 completion report](../00_Project_Overview/04_Stage_3_Completion_2026-09-23.md) for the dated evidence and follow-up.
 
 ## Omada Controller integration
 
-The Omada Controller is planned in a dedicated NucBox management container on VLAN 10 for central switch/AP management. Reserve a controller address (proposed `10.10.10.10`) and restrict its UI to approved admin/VPN clients. Keep switch and AP management addresses on VLAN 10, and verify that the controller can reach their documented adoption and management services without a broad application-VLAN rule.
+The Omada Controller is planned in a dedicated NucBox management container on VLAN 10 for central switch/AP management. Reserve a free management address after checking existing assignments and restrict its UI to approved admin/VPN clients. Keep switch and AP management addresses on VLAN 10, and verify that the controller can reach their documented adoption and management services without a broad application-VLAN rule.
 
 Back up standalone switch/AP settings before adoption. Adopt one device at a time, then verify Port 1 and Port 3 trunks, AP SSID mappings, client DHCP, and management reachability. Export a controller backup off its host and test restoration and device reconnection. Container compatibility and resource allocation still need validation; see the [Omada Controller plan](03_Omada_Controller_Plan.md).

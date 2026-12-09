@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This project plans a segmented home network and SOC monitoring lab that supports normal home use and public portfolio projects. The network separates personal devices, media clients, guests, IoT devices, management interfaces, public sites, private applications, SOC tools, and attack-testing systems by trust level.
+This project builds a segmented home network and SOC monitoring lab that supports normal home use and public portfolio projects. The network design separates personal devices, media clients, guests, IoT devices, management interfaces, public sites, private applications, SOC tools, and attack-testing systems by trust level.
 
 ## Goals
 
@@ -22,13 +22,13 @@ This project plans a segmented home network and SOC monitoring lab that supports
 | Omada switch and AP | Physical VLAN trunk, access ports, PoE, and VLAN-mapped SSIDs |
 | Omada Controller container, VLAN 10 | Separate NucBox management container for switch/AP management, restricted admin access, configuration backup and recovery |
 | NucBox hypervisor | Intel Core i9-13900HK, 32 GB DDR5 RAM, 1 TB SSD; VLAN-aware bridge, four isolated application VMs, management on VLAN 10 |
-| Public-projects VM, VLAN 81 | KEV dashboard, portfolio, NGINX, and public-project tunnel connector |
+| Public-projects VM, VLAN 81 | KEV dashboard and portfolio, each with its own NGINX origin and public tunnel connector |
 | Nextcloud VM, VLAN 80 | Nextcloud, database, cache, and private access path |
 | Media/internal-services VM, VLAN 30 | Jellyfin and reviewed future private services |
 | SOC VM, VLAN 70 | Wazuh manager, indexer, dashboard, and supporting components |
 
-Docker Compose is planned inside the application VMs. The Omada Controller belongs in a separate NucBox management container on VLAN 10; its resource allocation still needs to be validated against the selected hardware. It is not assigned to a public or personal-data VM. Attack Lab test VMs are temporary resources outside the four persistent NucBox VMs.
+Docker Compose runs inside the deployed application VMs. The Omada Controller is planned in a separate NucBox management container on VLAN 10, pending resource validation. Attack Lab test VMs are temporary resources outside the four persistent NucBox VM roles.
 
-## Current boundary
+## Implementation status
 
-This repository is planning documentation. The revised four-VM design and migration are not deployed or validated by this update. The KEV dashboard already has a separate live Ubuntu deployment; its move to the NucBox must follow a verified cutover. The owner-provided CPU, RAM, and SSD specifications are recorded above; the exact SKU, available resources, virtualization support, and per-workload allocations still need validation.
+The NucBox runs Proxmox with two deployed guests. Public Projects serves the portfolio and KEV dashboard from VLAN 81. Nextcloud serves Trusted and dedicated VPN clients from VLAN 80. Jellyfin is on hold until a NAS is available for media. Wazuh and the Omada Controller remain planned. See the [December 9 deployment checkpoint](05_NucBox_and_Service_Deployment_2026-12-09.md) for tests and remaining work.

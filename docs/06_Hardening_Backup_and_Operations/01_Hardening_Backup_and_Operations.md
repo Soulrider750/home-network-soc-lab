@@ -1,5 +1,7 @@
 # Hardening, Backup, and Operations Plan
 
+The [December 9 deployment checkpoint](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) records the completed OPNsense exports, checksum-verified pre-migration archives, and the owner-reported Nextcloud restore. The restore scope, automated network backups, and full-host recovery remain open.
+
 ## Infrastructure hardening
 
 | Area | Planned control |
