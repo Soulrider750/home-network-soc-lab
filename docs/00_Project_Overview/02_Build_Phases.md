@@ -20,7 +20,7 @@ The [Stage 3 record](04_Stage_3_Completion_2026-09-23.md) documents the VLAN and
 
 ## Phase 3: NucBox hypervisor and VMs
 
-Proxmox, the VLAN-aware bridge, and the Public Projects and Nextcloud VMs are in service. Host restart behavior, remaining VM capacity, and Omada Controller adoption are open.
+Proxmox, the VLAN-aware bridge, and the Public Projects and Nextcloud VMs are in service. The Media/internal-services VM has been provisioned on VLAN 30 and is stopped pending NAS storage. Host restart behavior, capacity for remaining workloads, and Omada Controller adoption are open.
 
 - Install and harden a virtualization platform such as Proxmox VE; keep management on VLAN 10 only.
 - Configure a VLAN-aware virtual bridge on the single NucBox Ethernet trunk. Give each application VM only its assigned VLAN.
@@ -30,9 +30,9 @@ Proxmox, the VLAN-aware bridge, and the Public Projects and Nextcloud VMs are in
 
 ## Phase 4: Private applications and SOC
 
-Nextcloud is deployed with its database and cache in VM 101. Trusted HTTPS and dedicated OpenVPN access passed the initial client tests.
+Nextcloud is deployed with its database and cache in VM 101. Trusted HTTPS and dedicated OpenVPN access passed the initial client tests. Jellyfin is installed in VM 102, and the owner verified the setup wizard and admin sign-in from ParrotOS.
 
-- Resume Jellyfin in the Media/internal-services VM once a NAS is available for the media library. Verify VLAN 30 and host capacity before sizing the VM. Plan local playback for approved Trusted and Media clients, with VPN playback evaluated separately.
+- Mount the NAS share for VM 102, add the Jellyfin libraries, and test local playback for approved Trusted and Media clients. Evaluate VPN playback separately.
 - Deploy Wazuh in the SOC VM and onboard OPNsense, the hypervisor, guests, NGINX, applications, and Docker events through narrow log-ingestion rules.
 - Test private access, blocked public access, guest boundaries, and backup/restore for each workload.
 

@@ -10,7 +10,7 @@ A flat home network gives unrelated devices and services more access to each oth
 
 The target includes four persistent NucBox VMs. Public Projects belongs on VLAN 81 and hosts the KEV dashboard and portfolio. Nextcloud belongs on VLAN 80, Media/internal services on VLAN 30, and SOC on VLAN 70. Docker runs inside application VMs. A VLAN-aware bridge and switch trunk connect them, while OPNsense enforces the inter-VLAN policy. Proxmox management stays on VLAN 10.
 
-Each public site uses an outbound Cloudflare Tunnel. Nextcloud uses approved local access and its dedicated VPN. Jellyfin remains on hold pending NAS storage. Wazuh and the separate Omada Controller container remain planned, with private administration.
+Each public site uses an outbound Cloudflare Tunnel. Nextcloud uses approved local access and its dedicated VPN. Jellyfin passed private setup and sign-in on VLAN 30. VM 102 is stopped with an empty library while NAS storage is pending. Wazuh and the separate Omada Controller container remain planned, with private administration.
 
 ## Planning deliverables
 

@@ -6,6 +6,8 @@ Use default deny between VLANs. OPNsense is the inter-VLAN gateway. Replace broa
 
 Direct HTTPS access to Nextcloud worked from the Trusted VLAN. The dedicated OpenVPN instance pushes only the Nextcloud host route (`/32`), and its firewall rule permits TCP 443 to that host. Off-network Mac and Android tests succeeded with the VPN connected and failed with it disconnected. See the [deployment record](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) for the remaining isolation checks.
 
+The owner completed the Jellyfin setup wizard and confirmed administrator login at the private VM endpoint `10.10.30.20` on TCP 8096 from a wired ParrotOS workstation on switch port 7. Approved Trusted and Media playback and denial tests remain open.
+
 ## WAN and tunnel policy
 
 | Source | Destination | Planned action | Purpose |
@@ -26,7 +28,7 @@ Cloudflare's required tunnel destinations can change; verify its current firewal
 | Approved admin or VPN client | SOC VM, VLAN 70 | Allow dashboard/admin ports | Review alerts |
 | Approved Trusted client | Nextcloud VM, VLAN 80 | Allow TCP 443 only | Private local file access |
 | Dedicated Nextcloud OpenVPN client | Nextcloud host route (`/32`), VLAN 80 | Allow TCP 443 only | Private remote file access |
-| Approved Trusted or Media client | Jellyfin VM, VLAN 30 | Allow application port only after deployment | Private local playback. Remote access is a separate decision. |
+| Approved Trusted or Media client | Jellyfin VM, VLAN 30 | Allow TCP 8096 only | Private local playback. Remote access is a separate decision. |
 | Media VLAN 40 | Other Server VLAN services and Trusted VLAN | Block | Limit media-client reach |
 | Guest and IoT VLANs | Internal zones | Block by default | Prevent lateral access |
 | Public-projects VM, VLAN 81 | Nextcloud, Server, Trusted, Management, SOC dashboard | Block | Preserve public/personal boundary |

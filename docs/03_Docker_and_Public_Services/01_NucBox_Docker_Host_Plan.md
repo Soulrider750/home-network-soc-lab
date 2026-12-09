@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-The NucBox runs Proxmox with the Public Projects and Nextcloud VMs deployed. The [December 9 checkpoint](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) records the cutovers and verification. The layout below includes the remaining planned workloads and capacity checks.
+The NucBox runs Proxmox with Public Projects and Nextcloud in service and the Media/internal-services VM set up for Jellyfin. The [December 9 checkpoint](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) records the cutovers and verification. The layout below includes the remaining planned workloads and capacity checks.
 
 The owner-provided host specifications are an Intel Core i9-13900HK, 32 GB DDR5 RAM, and a 1 TB SSD. Record the exact NucBox SKU and verify installed hardware, usable storage after the hypervisor and VM disks, and virtualization support before assigning resources. The 32 GB RAM and 1 TB SSD are shared across the hypervisor, four VMs, and Omada management container. Measure Wazuh indexing and retention, Nextcloud storage growth, Jellyfin transcoding and media storage, backup size, and total host headroom before committing to simultaneous operation. Build the four VMs in phases rather than assuming all workloads fit at once.
 
@@ -14,7 +14,7 @@ Proxmox VE management is on VLAN 10. Docker Compose runs inside the Linux applic
 |---|---|---:|---|
 | Public Projects, VM 100 | CISA KEV dashboard, portfolio, NGINX origins, and separate outbound Cloudflare Tunnel connectors | 81 | Deployed. Public websites through their outbound tunnels. |
 | Nextcloud, VM 101 | Nextcloud, MariaDB, Redis, and Caddy | 80 | Deployed. HTTPS from Trusted or the dedicated Nextcloud VPN. |
-| Media/internal services | Jellyfin and future private services after individual review | 30 | Jellyfin on hold pending NAS storage. Approved local clients are planned. |
+| Media/internal services, VM 102 | Jellyfin and future private services after individual review | 30 | Initial private sign-in verified on TCP 8096. VM stopped pending NAS storage for the media library. |
 | SOC | Wazuh manager, indexer, dashboard, and supporting components | 70 | Planned. Restricted administration and log ingestion only. |
 
 The Omada Controller is planned in a dedicated management container on the NucBox, with a VLAN 10 interface and no application VM interface. Its resource allocation and container compatibility still need validation against the actual hardware and selected controller version. Do not give an application VM a VLAN 10 interface merely to host the controller.

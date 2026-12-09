@@ -1,17 +1,20 @@
 # Jellyfin Server Plan
 
-**Status: On hold pending a NAS for the media library.** The NAS will keep the library off the NucBox SSD. VM inventory, host capacity, NAS access, and VLAN 30 readiness will be checked when work resumes.
+**Initial setup complete.** The owner signed in from the wired ParrotOS workstation and skipped library setup. VM 102 is stopped while NAS storage is pending.
 
 ## Purpose and placement
 
-The plan places Jellyfin in the NucBox **Media/internal-services VM** on VLAN 30 (`10.10.30.0/24`). Approved Trusted and Media clients will reach only the Jellyfin application endpoint. Remote playback will be evaluated separately. The existing Nextcloud VPN is dedicated to Nextcloud HTTPS.
+Jellyfin is installed in Ubuntu Server VM 102 (`media-services`) on VLAN 30. The VM retained its static `10.10.30.20/24` address after reboot. Docker Compose reported Jellyfin healthy with its web interface bound to `10.10.30.20` on TCP 8096. The intended playback path is limited to the application endpoint for approved Trusted and Media clients. Remote playback will be evaluated separately from the Nextcloud VPN.
 
 | Component | Placement |
 |---|---|
-| Jellyfin application and metadata database | Media/internal-services VM, VLAN 30 |
-| Media files | NAS library mounted for the Media/internal-services VM |
-| Media clients | VLAN 40 Media and approved VLAN 20 Trusted clients |
-| Logs | Specific forwarding path to Wazuh in VLAN 70 |
+| Jellyfin container | Official `ghcr.io/jellyfin/jellyfin:latest` image in Docker Compose on VM 102 |
+| Configuration, database, and cache | Persistent storage on the VM disk. Compose uses local directories under `~/jellyfin` for `/config` and `/cache`. |
+| Media library | Empty. A NAS share will be mounted inside VM 102 and presented to Jellyfin as read-only. |
+| Media clients | Initial admin login verified from ParrotOS on switch port 7. Approved Trusted VLAN 20 and Media VLAN 40 playback remain to be tested. |
+| Logs | Forwarding to Wazuh on VLAN 70 is planned |
+
+The [deployment checkpoint](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) records the installer, firewall, image pull, and login checks.
 
 ## Security requirements
 
@@ -20,8 +23,8 @@ The plan places Jellyfin in the NucBox **Media/internal-services VM** on VLAN 30
 - Use strong accounts and avoid public guest accounts.
 - Limit Media VLAN access to the Jellyfin service; block Media-to-Trusted and unrelated Server services.
 - Keep the guest OS and Jellyfin updated, and monitor authentication and service errors.
-- Validate transcoding performance and storage demand on the actual NucBox before setting VM resources.
+- Measure transcoding performance and local cache use before adjusting VM resources for playback.
 
 ## Validation and recovery
 
-Test local playback, NAS access, blocked WAN/public-tunnel access, and denied cross-zone paths. If remote playback is added, test its VPN path. Verify failed-login events after Wazuh is deployed. Back up Jellyfin configuration and metadata separately from replaceable media, and decide media backup scope before testing a restore.
+After mounting the NAS share, verify that Jellyfin can read it and add the libraries. Configure Jellyfin startup to wait for the mounted share before scanning. Test approved local playback, blocked WAN and public-tunnel access, and denied cross-zone paths. If remote playback is added, test its private VPN path. Verify failed-login events after Wazuh is deployed. Back up Jellyfin configuration and metadata separately from replaceable media, and decide media backup scope before testing a restore.

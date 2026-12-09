@@ -1,21 +1,21 @@
 # Segmented Home Network and SOC Monitoring Lab
 
-![Project status](https://img.shields.io/badge/status-Proxmox%20%7C%20public%20sites%20%7C%20private%20Nextcloud-2563eb)
+![Project status](https://img.shields.io/badge/status-Proxmox%20%7C%20public%20sites%20%7C%20private%20services-2563eb)
 ![Focus](https://img.shields.io/badge/focus-network%20security%20%7C%20SOC-0f172a)
 
-> **December 9, 2026:** Proxmox is running on the NucBox. The portfolio and CISA KEV dashboard moved to VLAN 81, and Nextcloud passed private LAN and VPN access checks on VLAN 80. Jellyfin is on hold until a NAS is available for the media library. See the [deployment checkpoint](docs/00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) for results and remaining work.
+> **December 9, 2026:** Proxmox is running on the NucBox. The portfolio and CISA KEV dashboard moved to VLAN 81, and Nextcloud passed private LAN and VPN access checks on VLAN 80. Jellyfin was initialized on VLAN 30 and its admin login was tested from ParrotOS. VM 102 is stopped pending NAS storage for the media library. See the [deployment checkpoint](docs/00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) for results and remaining work.
 
 ## Project summary
 
 ![Planned four-VM NucBox topology](assets/diagrams/logical_topology_final.png)
 
-This project uses a segmented home network for public cybersecurity portfolio services and private home services, with SOC monitoring planned. OPNsense routes and filters traffic between VLANs. The Omada switch and access point carry the wired and wireless zones. Proxmox on the NucBox uses a VLAN-aware bridge, with two of the four planned persistent VMs deployed.
+This project uses a segmented home network for public cybersecurity portfolio services and private home services, with SOC monitoring planned. OPNsense routes and filters traffic between VLANs. The Omada switch and access point carry the wired and wireless zones. Proxmox on the NucBox uses a VLAN-aware bridge, with three of the four planned persistent VMs created.
 
 | NucBox VM | Workloads | VLAN | Status and access |
 |---|---|---:|---|
 | **Public Projects · VM 100** | CISA KEV dashboard, personal portfolio, NGINX, Cloudflare Tunnel connectors | **81** Public-project DMZ | Deployed. Each site uses its own outbound tunnel. |
 | **Nextcloud · VM 101** | Nextcloud, MariaDB, Redis, and Caddy | **80** Nextcloud app zone | Deployed. HTTPS from Trusted and through the dedicated Nextcloud VPN. |
-| **Media/internal services** | Jellyfin and separately reviewed private services | **30** Servers | Jellyfin on hold pending NAS storage. Approved Trusted and Media clients are planned. |
+| **Media/internal services · VM 102** | Jellyfin | **30** Servers | Initial private login tested. VM stopped and media library empty pending NAS storage. |
 | **SOC** | Wazuh manager, indexer, and dashboard | **70** SOC | Planned. Restricted dashboard and log ingestion. |
 
 Docker Compose runs inside the deployed Linux VMs. Proxmox management stays on VLAN 10. The Omada Controller is planned in a separate management container on VLAN 10, pending capacity validation. Temporary Attack Lab systems are outside the four persistent VM roles. AdGuard DNS, Uptime Kuma, CrowdSec/Fail2Ban-style controls, and additional sensing are later candidates that require separate placement and capacity decisions.
@@ -49,7 +49,7 @@ Public visitor → Cloudflare HTTPS → site-specific outbound tunnel
 Trusted client or dedicated Nextcloud VPN → OPNsense → Nextcloud HTTPS, VLAN 80
 ```
 
-Each public-project connector needs only its own site origin and documented Cloudflare egress, including UDP/TCP 7844. The KEV and portfolio websites need no inbound WAN port forward or static public IP when published through their outbound tunnels. The dedicated Nextcloud VPN permits TCP 443 to the Nextcloud host. Jellyfin's private access and any remote playback will be evaluated separately when deployment resumes.
+Each public-project connector needs only its own site origin and documented Cloudflare egress, including UDP/TCP 7844. The KEV and portfolio websites need no inbound WAN port forward or static public IP when published through their outbound tunnels. The dedicated Nextcloud VPN permits TCP 443 to the Nextcloud host. Jellyfin's TCP 8096 endpoint passed setup from the wired ParrotOS workstation. Playback for approved Trusted and Media clients remains to be tested after the NAS is attached. Remote playback is a separate decision.
 
 Cloudflare's [public-route guidance](https://developers.cloudflare.com/tunnel/concepts/routing/) calls for a specific paid service to serve video and other large files. VPN access avoids designing Jellyfin streaming or private Nextcloud transfers around the ordinary public tunnel.
 
@@ -95,12 +95,13 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [x] Install Proxmox on the NucBox with VLAN 10 management and a VLAN-aware bridge
 - [x] Deploy Public Projects VM 100 on VLAN 81 and validate external HTTPS for KEV and the portfolio
 - [x] Deploy Nextcloud VM 101 on VLAN 80, validate direct Trusted HTTPS and off-LAN VPN access, and test desktop sync and phone access
+- [x] Install Jellyfin in VM 102 on VLAN 30 and verify the initial private admin login
 
 ### Still to implement and verify
 
 - [ ] Record the NucBox hardware and storage headroom for the remaining services, and verify VM startup after a host reboot
 - [ ] Adopt switch/AP into the Omada Controller during a separate change and repeat trunk, SSID, DHCP, management, and isolation tests
-- [ ] Resume the Jellyfin deployment after NAS storage is available and VLAN 30 readiness is verified
+- [ ] Mount the Jellyfin NAS share, add media libraries, and test approved-client playback and isolation
 - [ ] Deploy Wazuh on VLAN 70 and validate log onboarding
 - [ ] Confirm scheduled KEV refresh, broader cross-zone denials, and logging
 - [ ] Run authorized Attack Lab tests and capture sanitized evidence

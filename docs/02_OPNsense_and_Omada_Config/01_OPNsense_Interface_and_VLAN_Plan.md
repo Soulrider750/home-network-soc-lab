@@ -30,9 +30,11 @@ Create each interface and gateway on the OPNsense LAN trunk. Validate DHCP/reser
 
 ## WAN and remote access
 
-The KEV dashboard and portfolio each use their own outbound Cloudflare Tunnel from VLAN 81. These tunnels provide the public web path. Nextcloud is private, and Jellyfin remains a private service plan. Keep application and infrastructure management ports off WAN.
+The KEV dashboard and portfolio each use their own outbound Cloudflare Tunnel from VLAN 81. These tunnels provide the public web path. Nextcloud and Jellyfin use private application endpoints. Keep application and infrastructure management ports off WAN.
 
-The dedicated OpenVPN instance on OPNsense pushes a route to the Nextcloud host only (`/32`). Its client rule permits TCP 443 to that host. Approved Trusted clients use HTTPS directly. Jellyfin is on hold pending a NAS for the media library. Any later remote playback needs a separate access design that preserves the Nextcloud VPN scope. See the [deployment record](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) for test results.
+The dedicated OpenVPN instance on OPNsense pushes a route to the Nextcloud host only (`/32`). Its client rule permits TCP 443 to that host. Approved Trusted clients use HTTPS directly. See the [deployment record](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) for test results.
+
+Jellyfin is installed on media-services VM 102 in VLAN 30. The owner verified setup and administrator login on TCP 8096 from the wired administration client. The VM is stopped pending the NAS media library. Any later remote playback needs a separate access design that preserves the Nextcloud VPN scope. See the [Jellyfin plan](../03_Docker_and_Public_Services/04_Jellyfin_Server_Plan.md).
 
 ## DNS and logging
 
