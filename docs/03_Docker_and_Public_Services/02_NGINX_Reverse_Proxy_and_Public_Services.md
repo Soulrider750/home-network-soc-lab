@@ -17,7 +17,7 @@ Visitor → HTTPS at Cloudflare → site-specific outbound Cloudflare Tunnel
 | KEV dashboard | Public hostname through the KEV tunnel | Generated data and configuration stay in the public VM |
 | Personal portfolio | Public hostname through the portfolio tunnel | Static site and deployment configuration stay in the public VM |
 | Nextcloud | Private Trusted and dedicated OpenVPN access in VLAN 80 | Served over HTTPS from its own VM |
-| Jellyfin | Planned private playback in VLAN 30, on hold pending NAS | Media stored on the NAS once deployed |
+| Jellyfin | Private setup verified in VLAN 30. VM stopped pending NAS storage. | The planned media library belongs on the NAS. |
 | Wazuh and administration | Private management access | No public hostname |
 
 Keep tunnel credentials outside Git and scope each connector to its own public origin. The private service access paths are managed separately through OPNsense.

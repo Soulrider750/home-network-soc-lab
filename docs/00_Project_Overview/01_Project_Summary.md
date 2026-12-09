@@ -31,4 +31,4 @@ Docker Compose runs inside the deployed application VMs. The Omada Controller is
 
 ## Implementation status
 
-The NucBox runs Proxmox with two deployed guests. Public Projects serves the portfolio and KEV dashboard from VLAN 81. Nextcloud serves Trusted and dedicated VPN clients from VLAN 80. Jellyfin is on hold until a NAS is available for media. Wazuh and the Omada Controller remain planned. See the [December 9 deployment checkpoint](05_NucBox_and_Service_Deployment_2026-12-09.md) for tests and remaining work.
+The NucBox runs Proxmox with three provisioned guests. Public Projects serves the portfolio and KEV dashboard from VLAN 81. Nextcloud serves Trusted and dedicated VPN clients from VLAN 80. Jellyfin passed initial setup and admin sign-in on VLAN 30. Its VM is stopped until a NAS is available for the media library. Wazuh and the Omada Controller remain planned. See the [December 9 deployment checkpoint](05_NucBox_and_Service_Deployment_2026-12-09.md) for tests and remaining work.

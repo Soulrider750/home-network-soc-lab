@@ -33,7 +33,7 @@ Cleanup status capture C08 (`234633`) showed the Trusted, Media, IoT, and Guest 
 | Omada AP management | 10.10.10.3 | Observed management address |
 | NucBox hypervisor management | VLAN 10, tracked in private inventory | Deployed |
 | Omada Controller | TBD on VLAN 10 | Planned |
-| Media/internal-services VM | 10.10.30.20 (proposed) | Jellyfin on hold pending a NAS |
+| Media/internal-services VM 102 | 10.10.30.20/24 (static) | Jellyfin installed and initial login verified. VM stopped pending the NAS media library. |
 | SOC VM | 10.10.70.10 | Proposed; not deployed |
 | Nextcloud VM 101 | 10.10.80.20 | Deployed |
 | Public-projects VM 100 | 10.10.81.10 | Deployed |

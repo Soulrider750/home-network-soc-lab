@@ -1,6 +1,6 @@
 # NucBox and Service Deployment — December 9, 2026
 
-Proxmox is running on the NucBox. The public portfolio and CISA Known Exploited Vulnerabilities (KEV) dashboard were moved to a VM on VLAN 81, and Nextcloud is serving approved local and VPN clients from a separate VM on VLAN 80. This checkpoint follows the [Stage 3 network and SSID cutover](04_Stage_3_Completion_2026-09-23.md).
+Proxmox is running on the NucBox. The public portfolio and CISA Known Exploited Vulnerabilities (KEV) dashboard were moved to a VM on VLAN 81, and Nextcloud is serving approved local and VPN clients from a separate VM on VLAN 80. Jellyfin passed initial setup in a third VM on VLAN 30. This checkpoint follows the [Stage 3 network and SSID cutover](04_Stage_3_Completion_2026-09-23.md).
 
 ## Proxmox and service placement
 
@@ -10,7 +10,7 @@ Proxmox management stays on VLAN 10. The NucBox uses a VLAN-aware bridge on its 
 |---|---|---|
 | Public Projects | Ubuntu Server 24.04 VM 100, VLAN 81 | Portfolio and KEV dashboard serving through their own outbound Cloudflare Tunnel connectors |
 | Nextcloud | Ubuntu Server 24.04 VM 101, VLAN 80 | Private HTTPS confirmed from Trusted and through the dedicated Nextcloud OpenVPN instance |
-| Media/internal services | Planned VM on VLAN 30 | Jellyfin on hold pending a NAS for the media library |
+| Media/internal services | Ubuntu Server 24.04 VM 102, VLAN 30 | Jellyfin initialized and admin login verified. VM stopped pending NAS storage. |
 | SOC | Planned VM on VLAN 70 | Wazuh and log onboarding remain planned |
 | Omada Controller | Planned management container on VLAN 10 | Controller adoption remains planned |
 
@@ -38,8 +38,17 @@ The [public hosting plan](../03_Docker_and_Public_Services/02_NGINX_Reverse_Prox
 
 See the [Nextcloud server plan](../03_Docker_and_Public_Services/03_Nextcloud_Server_Plan.md) for the deployed service layout and remaining validation.
 
+## Private Jellyfin setup
+
+- The owner checked VLAN 30 tagging and the OPNsense gateway before creating `media-services` as VM 102. VLAN 30 had no active DHCP range. Ubuntu was installed with static IPv4 `10.10.30.20/24` and retained the address after reboot.
+- OPNsense Live View showed the initial DNS and outbound TCP 443 requests hitting the default deny rule. A scoped TCP 443 test to one Ubuntu mirror address passed. The installer mirror check passed after the repository alias was adjusted, and switching the installed APT source URI to HTTPS fixed the remaining update error.
+- Docker Engine and Compose v2 worked in the guest. The official `ghcr.io/jellyfin/jellyfin:latest` image pulled successfully, and Docker reported a healthy container bound to `10.10.30.20:8096/tcp`. Compose keeps configuration and cache on the VM disk.
+- The owner completed the setup wizard and signed in from the wired ParrotOS workstation on switch port 7. The media library was skipped, and the owner confirmed VM 102 was stopped. NAS access and playback remain untested.
+
+See the [Jellyfin server plan](../03_Docker_and_Public_Services/04_Jellyfin_Server_Plan.md) for the access boundary and NAS follow-up.
+
 ## Remaining work
 
-- **Jellyfin:** Resume once a NAS is available for the media library and VLAN 30 readiness can be checked. Keep playback private to approved Trusted VLAN 20 and Media VLAN 40 clients at the application endpoint. Evaluate remote playback separately from the Nextcloud VPN.
+- **Jellyfin:** Mount the NAS share inside VM 102, grant Jellyfin read-only media access, and add the libraries. Verify playback for approved Trusted VLAN 20 and Media VLAN 40 clients and test the denied paths. Evaluate remote playback separately from the Nextcloud VPN.
 - **SOC and network management:** Wazuh deployment, log onboarding, Omada Controller adoption, and controller recovery validation remain planned.
 - **Operations and evidence:** Document Proxmox restart behavior and resource use, confirm the KEV scheduled run from service logs, record the Nextcloud backup scope and whether the OPNsense export includes the later Trusted-access rule, and finish the broader cross-zone, guest peer-isolation, logging, and recovery tests.
