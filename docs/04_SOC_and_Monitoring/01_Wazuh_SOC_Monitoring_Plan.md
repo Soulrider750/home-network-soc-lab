@@ -2,7 +2,7 @@
 
 ## Purpose and placement
 
-Wazuh is planned in the NucBox SOC VM on VLAN 70. The manager, indexer, dashboard, and supporting components remain in that VM. Its dashboard is reachable only through approved management/VPN paths; monitored systems receive access only to required ingestion endpoints.
+Wazuh runs in the NucBox SOC VM (VM 103) on VLAN 70. The manager, indexer, dashboard, and supporting components run in that VM. The dashboard is reachable through approved management paths. Monitored systems use the required ingestion endpoints.
 
 Wazuh shares physical hardware with the services it monitors, so a NucBox outage affects both workloads and monitoring. Host-level logs and off-host backup evidence remain important.
 
@@ -21,6 +21,33 @@ Wazuh shares physical hardware with the services it monitors, so a NucBox outage
 
 Because the public tunnel is encrypted across the WAN, OPNsense cannot inspect individual HTTP requests inside it. Correlate NGINX, application, tunnel, and guest telemetry for public-site visibility.
 
+## Verified public NGINX logging
+
+Both NGINX containers write access logs to stdout and error logs to stderr. Docker sends both streams to journald on VM 100, and the `public-projects` Wazuh agent forwards the journal events to VM 103.
+
+| Service | Journal tag | Access alert verified in Threat Hunting | Error alert verified in Threat Hunting |
+|---|---|---|---|
+| Portfolio | `nginx-portfolio` | Rule `31101` for an HTTP `404` | Pilot `100101`, level `3`, for the missing-file `[error]` with `wazuh-portfolio-error-live.txt` |
+| KEV web | `nginx-kev` | Rule `31101` for the HTTP `403` with `wazuh-kev-error-live` | Pilot `100102`, level `3`, for the `/data/` directory-index `[error]` with `wazuh-kev-error-verify` |
+
+The error pilots use parent rule `31100` and match the service's program name, NGINX error text, and test marker. The pilot files are `nginx_portfolio_pilot.xml` and `nginx_kev_pilot.xml` under `/var/ossec/etc/rules/` on VM 103. In Threat Hunting, filter on agent `public-projects` and the relevant rule ID, then confirm the marker in `full_log`.
+
+### Keep the KEV journald override on future deployments
+
+Keep `/etc/kev-dashboard/compose.logging.yaml` on VM 100 across releases. It applies to `web` and sets the logging driver to `journald` with tag `nginx-kev`. Pass the override as the second `-f` file whenever you recreate `web`, using the active release at `/opt/kev-dashboard/current` and the production environment file.
+
+Before recreating the service, use the same `-f` and `--env-file` arguments with `config web | grep -A 5 '^ *logging:'`. Confirm `journald` is the driver and `nginx-kev` is the tag. With the intended image already on VM 100, apply the configuration to `web` and wait for its health check.
+
+```bash
+sudo docker compose \
+  -f /opt/kev-dashboard/current/compose.yaml \
+  -f /etc/kev-dashboard/compose.logging.yaml \
+  --env-file /etc/kev-dashboard/compose.env \
+  up -d --no-deps --no-build --pull never --wait --wait-timeout 90 web
+```
+
+The KEV rollout verified the web container was healthy with the `journald` driver and `nginx-kev` tag. The public `/data/metadata.json` endpoint returned HTTP `200` after the rollout.
+
 ## File integrity monitoring
 
 Set guest-specific targets for service configuration, deployment manifests, and sensitive system paths. Avoid recursive monitoring of large Nextcloud file stores, media libraries, or Wazuh index data unless capacity and noise are measured. Keep backup manifests and restores independently verifiable.
@@ -28,7 +55,7 @@ Set guest-specific targets for service configuration, deployment manifests, and 
 ## Validation evidence
 
 - Failed SSH and application logins.
-- Public NGINX request and KEV refresh events.
+- KEV refresh events.
 - Blocked VLAN 81-to-Nextcloud/Servers/Management paths.
 - Approved agent/syslog delivery from each VM and OPNsense.
 - File integrity changes to selected configuration files.
