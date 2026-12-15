@@ -48,6 +48,15 @@ sudo docker compose \
 
 The KEV rollout verified the web container was healthy with the `journald` driver and `nginx-kev` tag. The public `/data/metadata.json` endpoint returned HTTP `200` after the rollout.
 
+## KEV refresh monitoring
+
+On VM 100, `kev-dashboard-refresh.service` writes JSON results to journald under the `kev-dashboard-refresh` tag. The `public-projects` agent forwards those journal entries to VM 103, where the `kev-dashboard-refresh` decoder parses the JSON. Rule `100103` generates a level `3` alert when `event` is `kev_dashboard.refresh` and `code` is `refresh_succeeded`.
+
+On VM 103, the decoder is in `/var/ossec/etc/decoders/kev_refresh_decoder.xml` and the rule is in `/var/ossec/etc/rules/kev_refresh_rules.xml`.
+
+- **Manual refresh verified.** A live manual refresh produced the rule `100103` success alert in Threat Hunting for `public-projects`.
+- **Scheduled refresh verification pending.** After the next `kev-dashboard-refresh.timer` run, compare its journal timestamp and `release_id` with the `100103` alert in Threat Hunting.
+
 ## File integrity monitoring
 
 Set guest-specific targets for service configuration, deployment manifests, and sensitive system paths. Avoid recursive monitoring of large Nextcloud file stores, media libraries, or Wazuh index data unless capacity and noise are measured. Keep backup manifests and restores independently verifiable.
@@ -55,7 +64,7 @@ Set guest-specific targets for service configuration, deployment manifests, and 
 ## Validation evidence
 
 - Failed SSH and application logins.
-- KEV refresh events.
+- Match the next scheduled KEV refresh to rule `100103` in Threat Hunting.
 - Blocked VLAN 81-to-Nextcloud/Servers/Management paths.
 - Approved agent/syslog delivery from each VM and OPNsense.
 - File integrity changes to selected configuration files.
