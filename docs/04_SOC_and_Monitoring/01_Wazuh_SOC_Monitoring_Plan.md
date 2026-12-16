@@ -4,6 +4,8 @@
 
 Wazuh runs in the NucBox SOC VM (VM 103) on VLAN 70. The manager, indexer, dashboard, and supporting components run in that VM. The dashboard is reachable through approved management paths. Monitored systems use the required ingestion endpoints.
 
+After correcting VM 103's hostname from `soz-wazuh` to `soc-wazuh`, new manager-local alerts showed `agent.name` as `soc-wazuh`.
+
 Wazuh shares physical hardware with the services it monitors, so a NucBox outage affects both workloads and monitoring. Host-level logs and off-host backup evidence remain important.
 
 ## Log sources
@@ -32,11 +34,11 @@ Both NGINX containers write access logs to stdout and error logs to stderr. Dock
 
 The error pilots use parent rule `31100` and match the service's program name, NGINX error text, and test marker. The pilot files are `nginx_portfolio_pilot.xml` and `nginx_kev_pilot.xml` under `/var/ossec/etc/rules/` on VM 103. In Threat Hunting, filter on agent `public-projects` and the relevant rule ID, then confirm the marker in `full_log`.
 
-### Keep the KEV journald override on future deployments
+## Keep the KEV journald override on future deployments
 
-Keep `/etc/kev-dashboard/compose.logging.yaml` on VM 100 across releases. It applies to `web` and sets the logging driver to `journald` with tag `nginx-kev`. Pass the override as the second `-f` file whenever you recreate `web`, using the active release at `/opt/kev-dashboard/current` and the production environment file.
+Keep `/etc/kev-dashboard/compose.logging.yaml` on VM 100 across releases. It sets the logging driver to `journald` for `web` with tag `nginx-kev` and for `tunnel` with tag `cloudflared-kev`. Pass the override as the second `-f` file whenever you recreate either service, using the active release at `/opt/kev-dashboard/current` and the production environment file.
 
-Before recreating the service, use the same `-f` and `--env-file` arguments with `config web | grep -A 5 '^ *logging:'`. Confirm `journald` is the driver and `nginx-kev` is the tag. With the intended image already on VM 100, apply the configuration to `web` and wait for its health check.
+Before recreating the service, use the same `-f` and `--env-file` arguments with `config web` or `config tunnel`. Inspect the logging block and confirm `journald` and the expected tag. With the intended image already on VM 100, run the command below for `web`. To recreate only the connector, use `tunnel` as the final service argument.
 
 ```bash
 sudo docker compose \
@@ -47,6 +49,14 @@ sudo docker compose \
 ```
 
 The KEV rollout verified the web container was healthy with the `journald` driver and `nginx-kev` tag. The public `/data/metadata.json` endpoint returned HTTP `200` after the rollout.
+
+## KEV tunnel monitoring
+
+The KEV Cloudflare connector writes to journald on VM 100 under `cloudflared-kev`. The `public-projects` agent forwards those entries to VM 103, where the `cloudflared-kev` decoder selects them. Rule `100104` generates a level `3` alert for `Registered tunnel connection`.
+
+On VM 103, the decoder is in `/var/ossec/etc/decoders/kev_tunnel_decoder.xml` and the rule is in `/var/ossec/etc/rules/kev_tunnel_rules.xml`.
+
+A live connector registration triggered rule `100104` in Threat Hunting. The public KEV `/data/metadata.json` endpoint returned HTTP `200` after the test. For future checks, match the registration timestamp and connection ID in the journal to the alert for `public-projects`.
 
 ## KEV refresh monitoring
 
