@@ -182,7 +182,7 @@ After segmentation is complete, updated configuration backups and sanitized vali
 | Source | Verified alert |
 |---|---|
 | OPNsense `filterlog` | TCP syslog reached VM 103. Rule `100100` recorded the approved dashboard HTTPS connection. |
-| OPNsense Suricata · IoT VLAN 50 | The alert-only pilot produced a live `IoT IDS pilot test` alert in Threat Hunting under rule `100105` at level `3`. [IoT IDS pilot](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md#iot-vlan-50-ids-pilot) |
+| OPNsense Suricata · IoT VLAN 50 | A routed HTTPS request to the public KEV endpoint returned HTTP `200`. The owner matched the `IoT IDS pilot test` alert in OPNsense to the Threat Hunting alert for Wazuh rule `100105` at level `3`, then restored the original pilot rule. [IoT IDS pilot](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md#iot-vlan-50-ids-pilot) |
 | VM 100 Linux authentication | Agent `public-projects` reported the test `sudo` command under rule `5402`. |
 | Portfolio and KEV NGINX | Rule `31101` recorded the portfolio `404` and KEV `403` access tests. The separate NGINX error tests fired `100101` for the portfolio and `100102` for KEV, each at level `3`. |
 | KEV refresh | Manual and scheduled success events fired `100103` at level `3`. The scheduled alert was recorded at `05:30:08` on December 16. |
@@ -192,7 +192,7 @@ Keep `/etc/kev-dashboard/compose.logging.yaml` in future KEV `web` and `tunnel` 
 
 ### Open implementation work
 
-- **IoT IDS.** Confirm visibility for routed VLAN 50 traffic and review alert volume before expanding coverage.
+- **IoT IDS.** Review alert volume before expanding coverage.
 - **SOC operations.** Extend log coverage to Proxmox and the private service VMs, then validate Docker lifecycle events, file integrity monitoring, log retention, and an off-host SOC configuration restore.
 - **Jellyfin.** Mount the NAS share, add the media library, and verify playback and isolation for approved Trusted and Media clients. [Jellyfin follow-up](../03_Docker_and_Public_Services/04_Jellyfin_Server_Plan.md)
 - **Network and recovery.** Finish the broader cross-zone and Guest peer-isolation tests, Omada Controller adoption and recovery validation, and the Proxmox restart and resource checks. Record the scope of the reported Nextcloud restore. [Deployment follow-up](05_NucBox_and_Service_Deployment_2026-12-09.md#remaining-work)

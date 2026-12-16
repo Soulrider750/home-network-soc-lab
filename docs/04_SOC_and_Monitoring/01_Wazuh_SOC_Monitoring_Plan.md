@@ -77,7 +77,9 @@ The pilot setup uses `/var/ossec/etc/decoders/opnsense_suricata_decoder.xml` on 
 
 **Live alert verified.** OPNsense recorded the benign `IoT IDS pilot test` alert. A fresh test after the Wazuh manager restart appeared in Threat Hunting under rule `100105` at level `3`. To repeat the check, filter Threat Hunting on `rule.id: "100105"` and compare the event timestamp, Suricata signature ID and severity, and source and destination addresses with the corresponding OPNsense alert.
 
-Confirm visibility for routed VLAN 50 traffic and review alert volume before expanding coverage. Traffic switched directly between VLAN 50 devices may bypass the gateway sensor.
+**Routed HTTPS verified.** A client on VLAN 50 made an HTTPS request to the public KEV `/data/metadata.json` endpoint and received HTTP `200`. The owner matched the `IoT IDS pilot test` alert in OPNsense and Wazuh Threat Hunting, where it appeared under rule `100105` at level `3`. The owner restored the original OPNsense pilot rule after the test.
+
+Review alert volume before expanding coverage. Traffic switched directly between VLAN 50 devices may bypass the gateway sensor.
 
 ## File integrity monitoring
 
