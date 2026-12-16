@@ -69,11 +69,15 @@ On VM 103, the decoder is in `/var/ossec/etc/decoders/kev_refresh_decoder.xml` a
 
 For future checks, compare the scheduled run's journal timestamp and `release_id` with the `100103` alert in Threat Hunting.
 
-## Planned IoT intrusion detection
+## IoT VLAN 50 IDS pilot
 
-1. Start with Suricata in alert-only IDS mode on the OPNsense IoT interface for VLAN 50 (`10.10.50.0/24`). Confirm visibility for traffic routed through the gateway. Traffic switched directly between devices on VLAN 50 may stay outside the gateway sensor's view. [VLAN plan](../01_Network_Design/02_VLAN_and_Subnet_Plan.md) · [OPNsense IDS setup](https://docs.opnsense.org/manual/ips.html#general-setup)
-2. Forward EVE JSON alerts to VM 103 over the approved OPNsense-to-Wazuh TCP 514 syslog path. Scope the OPNsense logging target to the `suricata` application at `info`. Test a real forwarded line in Wazuh Ruleset Test to determine whether it needs a decoder for the syslog prefix or a local rule. [OPNsense EVE forwarding](https://docs.opnsense.org/manual/ips.html#general-setup) · [Wazuh JSON decoding](https://documentation.wazuh.com/4.14/user-manual/ruleset/decoders/json-decoder.html)
-3. Verify one benign test alert in OPNsense and Wazuh Threat Hunting. Match the timestamp, signature ID, severity, and source and destination addresses. Review alert volume before expanding coverage to other VLANs.
+Suricata runs in alert-only IDS mode on the OPNsense IoT interface for VLAN 50 (`10.10.50.0/24`). OPNsense forwards EVE JSON alerts from the `suricata` application at syslog level `info` to Wazuh VM 103 over TCP port `514`. [VLAN plan](../01_Network_Design/02_VLAN_and_Subnet_Plan.md) · [OPNsense IDS setup and EVE forwarding](https://docs.opnsense.org/manual/ips.html#general-setup)
+
+The pilot setup uses `/var/ossec/etc/decoders/opnsense_suricata_decoder.xml` on VM 103 for the `opnsense-suricata` decoder and `/var/ossec/etc/rules/opnsense_iot_ids_pilot.xml` for rule `100105` at level `3`. The decoder parses the JSON payload of `suricata` syslog messages. The rule matches `event_type` of `alert` and the exact `IoT IDS pilot test` signature. [Wazuh JSON decoding](https://documentation.wazuh.com/4.14/user-manual/ruleset/decoders/json-decoder.html)
+
+**Live alert verified.** OPNsense recorded the benign `IoT IDS pilot test` alert. A fresh test after the Wazuh manager restart appeared in Threat Hunting under rule `100105` at level `3`. To repeat the check, filter Threat Hunting on `rule.id: "100105"` and compare the event timestamp, Suricata signature ID and severity, and source and destination addresses with the corresponding OPNsense alert.
+
+Confirm visibility for routed VLAN 50 traffic and review alert volume before expanding coverage. Traffic switched directly between VLAN 50 devices may bypass the gateway sensor.
 
 ## File integrity monitoring
 
