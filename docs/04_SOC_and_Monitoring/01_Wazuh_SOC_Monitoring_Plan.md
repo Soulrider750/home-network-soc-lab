@@ -55,7 +55,9 @@ On VM 100, `kev-dashboard-refresh.service` writes JSON results to journald under
 On VM 103, the decoder is in `/var/ossec/etc/decoders/kev_refresh_decoder.xml` and the rule is in `/var/ossec/etc/rules/kev_refresh_rules.xml`.
 
 - **Manual refresh verified.** A live manual refresh produced the rule `100103` success alert in Threat Hunting for `public-projects`.
-- **Scheduled refresh verification pending.** After the next `kev-dashboard-refresh.timer` run, compare its journal timestamp and `release_id` with the `100103` alert in Threat Hunting.
+- **Scheduled refresh verified.** The timer-triggered refresh fired rule `100103` at level `3` in Threat Hunting at `05:30:08` on `2026-12-16`.
+
+For future checks, compare the scheduled run's journal timestamp and `release_id` with the `100103` alert in Threat Hunting.
 
 ## File integrity monitoring
 
@@ -64,7 +66,6 @@ Set guest-specific targets for service configuration, deployment manifests, and 
 ## Validation evidence
 
 - Failed SSH and application logins.
-- Match the next scheduled KEV refresh to rule `100103` in Threat Hunting.
 - Blocked VLAN 81-to-Nextcloud/Servers/Management paths.
 - Approved agent/syslog delivery from each VM and OPNsense.
 - File integrity changes to selected configuration files.
