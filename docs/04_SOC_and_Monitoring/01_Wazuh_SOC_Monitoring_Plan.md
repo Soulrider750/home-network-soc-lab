@@ -12,7 +12,7 @@ Wazuh shares physical hardware with the services it monitors, so a NucBox outage
 
 | Source | Planned evidence |
 |---|---|
-| OPNsense | Inter-VLAN blocks, VPN connections, and firewall policy changes |
+| OPNsense | Inter-VLAN blocks, VPN connections, firewall policy changes, and Suricata IDS alerts starting with IoT VLAN 50 |
 | Omada Controller, if log export is supported | Device adoption, administrator actions, and controller health |
 | NucBox hypervisor | Host authentication, updates, VM lifecycle, and configuration changes |
 | Public-projects VM | NGINX requests/errors, KEV refresh status, portfolio origin, tunnel health, Linux auth, Docker events |
@@ -68,6 +68,12 @@ On VM 103, the decoder is in `/var/ossec/etc/decoders/kev_refresh_decoder.xml` a
 - **Scheduled refresh verified.** The timer-triggered refresh fired rule `100103` at level `3` in Threat Hunting at `05:30:08` on `2026-12-16`.
 
 For future checks, compare the scheduled run's journal timestamp and `release_id` with the `100103` alert in Threat Hunting.
+
+## Planned IoT intrusion detection
+
+1. Start with Suricata in alert-only IDS mode on the OPNsense IoT interface for VLAN 50 (`10.10.50.0/24`). Confirm visibility for traffic routed through the gateway. Traffic switched directly between devices on VLAN 50 may stay outside the gateway sensor's view. [VLAN plan](../01_Network_Design/02_VLAN_and_Subnet_Plan.md) · [OPNsense IDS setup](https://docs.opnsense.org/manual/ips.html#general-setup)
+2. Forward EVE JSON alerts to VM 103 over the approved OPNsense-to-Wazuh TCP 514 syslog path. Scope the OPNsense logging target to the `suricata` application at `info`. Test a real forwarded line in Wazuh Ruleset Test to determine whether it needs a decoder for the syslog prefix or a local rule. [OPNsense EVE forwarding](https://docs.opnsense.org/manual/ips.html#general-setup) · [Wazuh JSON decoding](https://documentation.wazuh.com/4.14/user-manual/ruleset/decoders/json-decoder.html)
+3. Verify one benign test alert in OPNsense and Wazuh Threat Hunting. Match the timestamp, signature ID, severity, and source and destination addresses. Review alert volume before expanding coverage to other VLANs.
 
 ## File integrity monitoring
 

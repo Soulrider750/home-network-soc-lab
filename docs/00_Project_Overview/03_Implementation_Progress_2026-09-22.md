@@ -1,5 +1,7 @@
 # Implementation Progress: Core Network and Pre-VLAN Preparation
 
+> See the [December 16, 2026 implementation update](#december-16-2026-implementation-update) for current progress and open work.
+
 > Historical snapshot from September 22. For the later completed stage and reviewed Parrot evidence, see the [September 23 Stage 3 completion record](04_Stage_3_Completion_2026-09-23.md).
 
 **Updated:** September 22, 2026
@@ -164,3 +166,32 @@ The next checkpoint is to identify the OPNsense interface associated with unused
 Subsequent work includes VLAN interfaces, DHCP and DNS configuration, firewall policies, switch VLAN membership, new SSIDs, and device migration. Each network will be tested for correct addressing, internet access, and intended isolation before being marked validated.
 
 After segmentation is complete, updated configuration backups and sanitized validation results will be added to the project record.
+
+## December 16, 2026 implementation update
+
+| Area | Latest recorded progress |
+|---|---|
+| Core network | The owner reported Stage 3 VLAN and SSID cutover complete. The completion record includes the reviewed configuration and access evidence. [Stage 3 completion](04_Stage_3_Completion_2026-09-23.md) |
+| Public Projects · VM 100, VLAN 81 | The portfolio and KEV dashboard run on Proxmox with separate outbound Cloudflare Tunnel connectors. The public KEV metadata endpoint returned HTTP `200` after the KEV connector logging rollout. [NucBox deployment checkpoint](05_NucBox_and_Service_Deployment_2026-12-09.md) · [Wazuh monitoring plan](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md#kev-tunnel-monitoring) |
+| Nextcloud · VM 101, VLAN 80 | Private HTTPS worked from Trusted and through the dedicated OpenVPN connection. The owner verified Finder test-folder sync and opened the uploaded file on Android. [Nextcloud deployment record](05_NucBox_and_Service_Deployment_2026-12-09.md#private-nextcloud-deployment) |
+| Jellyfin · VM 102, VLAN 30 | Initial setup and a private admin sign-in from wired ParrotOS passed. VM 102 was stopped pending NAS storage and library setup. [Jellyfin setup](../03_Docker_and_Public_Services/04_Jellyfin_Server_Plan.md) |
+| Wazuh · VM 103, VLAN 70 | Wazuh 4.14.11 is deployed on the NucBox. Dashboard access worked from the approved wired ParrotOS workstation. New manager-local alerts show the corrected hostname `soc-wazuh`. [Wazuh monitoring plan](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md) |
+
+### Verified Wazuh telemetry
+
+| Source | Verified alert |
+|---|---|
+| OPNsense `filterlog` | TCP syslog reached VM 103. Rule `100100` recorded the approved dashboard HTTPS connection. |
+| VM 100 Linux authentication | Agent `public-projects` reported the test `sudo` command under rule `5402`. |
+| Portfolio and KEV NGINX | Rule `31101` recorded the portfolio `404` and KEV `403` access tests. The separate NGINX error tests fired `100101` for the portfolio and `100102` for KEV, each at level `3`. |
+| KEV refresh | Manual and scheduled success events fired `100103` at level `3`. The scheduled alert was recorded at `05:30:08` on December 16. |
+| KEV Cloudflare connector | A live edge registration fired `100104` at level `3` from the `cloudflared-kev` journal stream. |
+
+Keep `/etc/kev-dashboard/compose.logging.yaml` in future KEV `web` and `tunnel` recreations to retain the `nginx-kev` and `cloudflared-kev` journal tags. [KEV deployment instructions](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md#keep-the-kev-journald-override-on-future-deployments)
+
+### Open implementation work
+
+- **IoT IDS.** Review the proposed OPNsense Suricata pilot for IoT VLAN 50 and the plan to verify its alert delivery in Wazuh.
+- **SOC operations.** Extend log coverage to Proxmox and the private service VMs, then validate Docker lifecycle events, file integrity monitoring, log retention, and an off-host SOC configuration restore.
+- **Jellyfin.** Mount the NAS share, add the media library, and verify playback and isolation for approved Trusted and Media clients. [Jellyfin follow-up](../03_Docker_and_Public_Services/04_Jellyfin_Server_Plan.md)
+- **Network and recovery.** Finish the broader cross-zone and Guest peer-isolation tests, Omada Controller adoption and recovery validation, and the Proxmox restart and resource checks. Record the scope of the reported Nextcloud restore. [Deployment follow-up](05_NucBox_and_Service_Deployment_2026-12-09.md#remaining-work)
