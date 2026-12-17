@@ -9,12 +9,12 @@ This project builds a segmented home network and SOC monitoring lab that support
 1. Build the network with OPNsense, a managed Omada switch, VLAN-mapped wireless SSIDs, and the Omada Controller on Management VLAN 10.
 2. Use default-deny routing between security zones.
 3. Run four persistent VMs on the NucBox: Public projects, Nextcloud, Media/internal services, and SOC.
-4. Host the CISA KEV dashboard and personal portfolio in the Public-projects VM on VLAN 81, reached through its own outbound Cloudflare Tunnel.
-5. Keep Nextcloud on VLAN 80 and Jellyfin on VLAN 30 private to approved local/VPN users.
+4. Host the CISA KEV dashboard and personal portfolio in the Public-projects VM on VLAN 81, each reached through its own outbound Cloudflare Tunnel.
+5. Keep Nextcloud on VLAN 80 private to approved local and dedicated VPN clients; keep Jellyfin on VLAN 30 private to approved local clients, with remote playback a separate decision.
 6. Centralize logs and controlled detection evidence in Wazuh on VLAN 70.
 7. Document implementation, validation, backup restoration, and lessons learned without presenting planned work as deployed.
 
-## Planned architecture
+## Target architecture and current placement
 
 | Layer | Responsibility |
 |---|---|
@@ -31,4 +31,8 @@ Docker Compose runs inside the deployed application VMs. The Omada Controller is
 
 ## Implementation status
 
-The NucBox runs Proxmox with three provisioned guests. Public Projects serves the portfolio and KEV dashboard from VLAN 81. Nextcloud serves Trusted and dedicated VPN clients from VLAN 80. Jellyfin passed initial setup and admin sign-in on VLAN 30. Its VM is stopped until a NAS is available for the media library. Wazuh and the Omada Controller remain planned. See the [December 9 deployment checkpoint](05_NucBox_and_Service_Deployment_2026-12-09.md) for tests and remaining work.
+As of the December 17 documentation review, all four persistent VMs have been created. Public Projects (VM 100, VLAN 81) serves the portfolio and KEV dashboard through separate outbound tunnels; KEV v0.10.0 was deployed December 11. Nextcloud (VM 101, VLAN 80) serves tested Trusted and dedicated VPN paths. Jellyfin (VM 102, VLAN 30) passed setup and private admin sign-in; its VM was stopped pending NAS storage at the last recorded check.
+
+Wazuh 4.14.11 (VM 103, VLAN 70) is deployed and initial telemetry is verified from OPNsense and the Public Projects VM, including a scheduled KEV refresh and an alert-only Suricata pilot on IoT VLAN 50. Full SOC source coverage, retention, restore, network-wide isolation retesting, and Omada Controller adoption are still open. Attack Lab exercises remain planned.
+
+See the [current progress and validation checkpoint](06_Progress_and_Validation_2026-12-17.md), [December 9 deployment checkpoint](05_NucBox_and_Service_Deployment_2026-12-09.md), and [Wazuh monitoring record](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md).

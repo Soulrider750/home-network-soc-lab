@@ -1,19 +1,19 @@
 # VLAN and Subnet Plan
 
-The plan uses `10.10.x.0/24` addressing. OPNsense supplies each routed VLAN's gateway. VLAN 81 is the separate public-project zone approved for the KEV dashboard and portfolio.
+The plan uses `10.10.x.0/24` addressing. OPNsense supplies each routed VLAN's gateway. VLAN 81 is the separate public-project zone used by the KEV dashboard and portfolio. This table describes the design and known configuration choices; it is not a live DHCP or port-membership audit.
 
 | VLAN | Name | Subnet | Gateway | DHCP | Purpose |
 |---|---|---|---|---|---|
 | 10 | Management | 10.10.10.0/24 | 10.10.10.1 | Limited/reserved | OPNsense, switch, AP, hypervisor, Omada Controller |
 | 20 | Trusted | 10.10.20.0/24 | 10.10.20.1 | Yes | Personal and approved admin devices |
-| 30 | Servers | 10.10.30.0/24 | 10.10.30.1 | Reserved/static | Media/internal-services VM, Jellyfin, private services |
+| 30 | Servers | 10.10.30.0/24 | 10.10.30.1 | Static; no active DHCP at VM 102 setup | Media/internal-services VM, Jellyfin, private services |
 | 40 | Media | 10.10.40.0/24 | 10.10.40.1 | Yes | TVs, streaming devices, consoles, media clients |
 | 50 | IoT | 10.10.50.0/24 | 10.10.50.1 | Yes | Smart-home devices |
 | 60 | Guest | 10.10.60.0/24 | 10.10.60.1 | Yes | Internet-only visitor access |
 | 70 | SOC | 10.10.70.0/24 | 10.10.70.1 | Reserved/static | SOC VM and Wazuh ingestion/dashboard |
 | 80 | Nextcloud app zone | 10.10.80.0/24 | 10.10.80.1 | Reserved/static | Private Nextcloud VM, separate from public projects |
 | 81 | Public-project DMZ | 10.10.81.0/24 | 10.10.81.1 | Reserved/static | Public-projects VM, KEV, portfolio, NGINX, and per-site tunnel connectors |
-| 90 | Attack Lab | 10.10.90.0/24 | 10.10.90.1 | Yes or reserved | Temporary test systems and approved lab targets |
+| 90 | Attack Lab | 10.10.90.0/24 | 10.10.90.1 | Planned: yes or reserved | Reserved for future temporary test systems; unused Lab SSID removed |
 | 99 | Parking/Unused | No routed subnet | None | No | Disabled or unused switch ports |
 
 ## September 23, 2026 observed state
@@ -24,6 +24,12 @@ VLAN 999 remained visible only as a switch VLAN labeled `OPNsense` with Port 1 a
 
 Cleanup status capture C08 (`234633`) showed the Trusted, Media, IoT, and Guest wireless roles still mapped to VLANs 20, 40, 50, and 60. It showed the AP's `Guest Network` feature enabled on both bands. Guest peer-to-peer isolation remains unverified in that capture. The owner reported removing the unused Lab SSID on September 26. VLAN 90 remains reserved for future lab use. See the [Stage 3 completion report](../00_Project_Overview/04_Stage_3_Completion_2026-09-23.md) for the historical captures and follow-up.
 
+## October–December deployment changes
+
+At the NucBox cutover, switch port 3 changed from its September PVID 99 to untagged Management VLAN 10/PVID 10. Public-project VLAN 81 was tagged on the firewall and NucBox uplinks. VMs 100, 101 and 102 were created on VLANs 81, 80 and 30 respectively. VLAN 30 had no active DHCP range when VM 102 was installed using a static address. Later [SOC monitoring record](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md) confirms Wazuh running in VM 103 on VLAN 70, with tested ingestion from VM 100 and OPNsense. The management controller on VLAN 10 remains planned.
+
+The December 9 deployment record does not constitute a current DHCP or VLAN membership export. Validate the remaining target zones and repeat isolation checks after changes. No dedicated work-device VLAN or changed subnet assignment is confirmed. See the [December 17 validation checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md) for open checks.
+
 ## Address inventory and proposed reservations
 
 | Device/service | Address | Status |
@@ -33,8 +39,8 @@ Cleanup status capture C08 (`234633`) showed the Trusted, Media, IoT, and Guest 
 | Omada AP management | 10.10.10.3 | Observed management address |
 | NucBox hypervisor management | VLAN 10, tracked in private inventory | Deployed |
 | Omada Controller | TBD on VLAN 10 | Planned |
-| Media/internal-services VM 102 | 10.10.30.20/24 (static) | Jellyfin installed and initial login verified. VM stopped pending the NAS media library. |
-| SOC VM | 10.10.70.10 | Proposed; not deployed |
+| Media/internal-services VM 102 | 10.10.30.20/24 (static) | Jellyfin installed and initial login verified; VM stopped pending the NAS media library at the latest recorded checkpoint. |
+| SOC VM 103 | VLAN 70; verify address against private inventory | Wazuh running; the proposed 10.10.70.10 reservation is not confirmation of the actual address. |
 | Nextcloud VM 101 | 10.10.80.20 | Deployed |
 | Public-projects VM 100 | 10.10.81.10 | Deployed |
 

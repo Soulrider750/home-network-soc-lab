@@ -1,6 +1,6 @@
 # Implementation Progress: Core Network and Pre-VLAN Preparation
 
-> See the [December 16, 2026 implementation update](#december-16-2026-implementation-update) for current progress and open work.
+> The [December 16, 2026 implementation update](#december-16-2026-implementation-update) below is retained as a dated record. See the [December 17 progress and validation checkpoint](06_Progress_and_Validation_2026-12-17.md) for the consolidated project status.
 
 > Historical snapshot from September 22. For the later completed stage and reviewed Parrot evidence, see the [September 23 Stage 3 completion record](04_Stage_3_Completion_2026-09-23.md).
 

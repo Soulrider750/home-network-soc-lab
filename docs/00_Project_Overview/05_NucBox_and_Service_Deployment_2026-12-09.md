@@ -1,5 +1,7 @@
 # NucBox and Service Deployment — December 9, 2026
 
+> Historical checkpoint as of December 9. The [December 17 progress and validation checkpoint](06_Progress_and_Validation_2026-12-17.md) records later KEV release, scheduled refresh, Wazuh, and IoT IDS progress. The status below is intentionally retained as of the original date.
+
 Proxmox is running on the NucBox. The public portfolio and CISA Known Exploited Vulnerabilities (KEV) dashboard were moved to a VM on VLAN 81, and Nextcloud is serving approved local and VPN clients from a separate VM on VLAN 80. Jellyfin passed initial setup in a third VM on VLAN 30. This checkpoint follows the [Stage 3 network and SSID cutover](04_Stage_3_Completion_2026-09-23.md).
 
 ## Proxmox and service placement

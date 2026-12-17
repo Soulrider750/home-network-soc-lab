@@ -207,7 +207,7 @@ The manifest records original filenames, source/output SHA-256 hashes, and mask 
 
 On September 26, the owner reported that all three management pages opened and configuration exports were saved before the checks. The owner then removed the unused Lab SSID and confirmed normal Wi-Fi still worked. VLAN 90 remains reserved for future lab use. A complete post-cleanup segmentation or guest peer-isolation retest is still unrecorded.
 
-Stage 4 brought Proxmox online. The [December 9 deployment checkpoint](05_NucBox_and_Service_Deployment_2026-12-09.md) records the later Port 3 change, public-project migration, and Nextcloud deployment. The [build-phase plan](02_Build_Phases.md) uses a separate numbering scheme.
+Stage 4 brought Proxmox online. The [December 9 deployment checkpoint](05_NucBox_and_Service_Deployment_2026-12-09.md) records the later Port 3 change, public-project migration, and Nextcloud deployment. The [build-phase plan](02_Build_Phases.md) uses a separate numbering scheme. Subsequent service releases and SOC/IDS milestones are summarized in the [December 17 progress and validation checkpoint](06_Progress_and_Validation_2026-12-17.md); the September results remain historical.
 
 ## Current cleanup screenshot gallery
 

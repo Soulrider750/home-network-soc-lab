@@ -1,6 +1,15 @@
 # Sources and Documentation Links
 
-The four-VM layout, VLAN 81 assignment, private Nextcloud/Jellyfin access, and separate Omada Controller container on VLAN 10 are planning choices. These references support implementation research; they are not deployment evidence.
+Vendor manuals below support architecture and implementation research; they do not establish what is deployed. The four persistent VMs, initial service access, and initial SOC telemetry have project-specific evidence. Omada Controller adoption, Jellyfin playback and broader validation remain open.
+
+## Project evidence and related source
+
+- [September 22 baseline and December 16 implementation update](../00_Project_Overview/03_Implementation_Progress_2026-09-22.md)
+- [September 23 Stage 3 completion and screenshot evidence](../00_Project_Overview/04_Stage_3_Completion_2026-09-23.md)
+- [December 9 NucBox and service deployment checkpoint](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md)
+- [KEV Dashboard publication status and release validation](https://github.com/Soulrider750/cisa-kev-prioritization-dashboard/blob/main/PUBLISHING_STATUS.md)
+- [Wazuh monitoring implementation and detection tests](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md)
+- [December 17 progress and validation checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md)
 
 ## Vendor documentation
 

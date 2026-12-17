@@ -1,27 +1,33 @@
-# Wazuh SOC Monitoring Plan
+# Wazuh SOC Monitoring Plan and Implementation Status
+
+**Status as of December 17, 2026: deployed; selected onboarding and detection pilots verified.** Wazuh is no longer a planned-only workload. The record below preserves implemented configuration and recorded live tests; it is not an assertion that every planned telemetry source, isolation control, or recovery path has been validated. See the [current progress checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
 
 ## Purpose and placement
 
-Wazuh runs in the NucBox SOC VM (VM 103) on VLAN 70. The manager, indexer, dashboard, and supporting components run in that VM. The dashboard is reachable through approved management paths. Monitored systems use the required ingestion endpoints.
+Wazuh 4.14.11 runs in the NucBox SOC VM (VM 103) on VLAN 70. The manager, indexer, dashboard, and supporting components run in that VM. Recorded Threat Hunting results confirm dashboard use. Restrict dashboard and administration access to approved management paths; the complete allow/deny test matrix is still outstanding. Document narrow ingestion exceptions separately from dashboard access.
 
 After correcting VM 103's hostname from `soz-wazuh` to `soc-wazuh`, new manager-local alerts showed `agent.name` as `soc-wazuh`.
 
 Wazuh shares physical hardware with the services it monitors, so a NucBox outage affects both workloads and monitoring. Host-level logs and off-host backup evidence remain important.
 
-## Log sources
+## Log sources and coverage
 
-| Source | Planned evidence |
-|---|---|
-| OPNsense | Inter-VLAN blocks, VPN connections, firewall policy changes, and Suricata IDS alerts starting with IoT VLAN 50 |
-| Omada Controller, if log export is supported | Device adoption, administrator actions, and controller health |
-| NucBox hypervisor | Host authentication, updates, VM lifecycle, and configuration changes |
-| Public-projects VM | NGINX requests/errors, KEV refresh status, portfolio origin, tunnel health, Linux auth, Docker events |
-| Nextcloud VM | Authentication, app errors, database/backup status, Linux auth, Docker events |
-| Media/internal-services VM | Jellyfin authentication/playback errors, Linux auth, Docker events |
-| SOC VM | Wazuh service health, storage, and administrator actions |
-| Temporary Attack Lab | Approved exercise activity and resulting alerts |
+| Source | Recorded status | Remaining evidence |
+|---|---|---|
+| OPNsense | TCP filterlog and approved dashboard HTTPS event verified (100100); IoT VLAN 50 Suricata EVE JSON pilot delivered to Wazuh (100105) | Broader firewall allow/deny coverage, VPN connections, policy changes, broader IDS coverage |
+| Omada Controller | Planned; controller adoption and log export not documented as complete | Adoption, administrator actions, controller health |
+| NucBox hypervisor | Planned onboarding; not verified | Host authentication, updates, VM lifecycle, configuration changes |
+| Public-projects VM | Test sudo event (5402); NGINX access/error events, KEV refresh success, KEV tunnel registration delivered through the Wazuh agent; selected rules verified | Broader Linux auth, Docker lifecycle, portfolio tunnel health, comprehensive failure and anomaly detection |
+| Nextcloud VM | Application deployed; Wazuh ingestion not verified | Authentication, app errors, database/backup status, Linux auth, Docker events |
+| Media/internal-services VM | Jellyfin setup completed, VM stopped pending NAS as of December 9; Wazuh ingestion not verified | Authentication/playback errors, Linux auth, Docker events |
+| SOC VM | Manager-local alert identity verified after hostname correction | Service-health alerting, storage, retention, administrator actions |
+| Temporary Attack Lab | Planned; selected controlled detection pilots already documented on operating infrastructure | Full scenario set on isolated targets and repeatable reporting |
 
 Because the public tunnel is encrypted across the WAN, OPNsense cannot inspect individual HTTP requests inside it. Correlate NGINX, application, tunnel, and guest telemetry for public-site visibility.
+
+## Verified firewall and Linux authentication pilot
+
+The [December 16 implementation update](../00_Project_Overview/03_Implementation_Progress_2026-09-22.md#december-16-2026-implementation-update) records OPNsense filterlog reaching VM 103 over TCP syslog, with rule `100100` recording an approved Wazuh dashboard HTTPS connection. The VM 100 agent also reported a test sudo command under rule `5402`. These are scoped delivery tests; they do not establish complete firewall or authentication monitoring.
 
 ## Verified public NGINX logging
 
@@ -85,13 +91,27 @@ Review alert volume before expanding coverage. Traffic switched directly between
 
 Set guest-specific targets for service configuration, deployment manifests, and sensitive system paths. Avoid recursive monitoring of large Nextcloud file stores, media libraries, or Wazuh index data unless capacity and noise are measured. Keep backup manifests and restores independently verifiable.
 
-## Validation evidence
+## Validation and remaining coverage
 
-- Failed SSH and application logins.
-- Blocked VLAN 81-to-Nextcloud/Servers/Management paths.
-- Approved agent/syslog delivery from each VM and OPNsense.
-- File integrity changes to selected configuration files.
-- Docker lifecycle events and Wazuh service health.
-- Off-host backup and isolated restore of SOC configuration.
+### Recorded pilot results
 
-Confirm Wazuh CPU, RAM, disk, and retention requirements against the actual NucBox before setting guest resources.
+- [x] Verify the corrected manager-local hostname in new alerts.
+- [x] Verify OPNsense filterlog delivery for an approved dashboard connection (rule 100100) and a VM 100 test sudo event (rule 5402).
+- [x] Verify public-projects NGINX access alerts (rule 31101) and service-specific error pilots (100101 and 100102).
+- [x] Verify KEV manual and scheduled refresh success ingestion (100103); a timer-triggered alert was recorded on December 16.
+- [x] Verify KEV tunnel registration ingestion (100104) and post-test public HTTPS.
+- [x] Verify OPNsense IoT IDS pilot alert ingestion (100105), including after a manager restart and during a routed client HTTPS check.
+
+These are recorded successful tests of specific telemetry paths and rule conditions. The marker-based rules are pilots, not comprehensive detection of all malicious requests, tunnel failures, or IDS events. The IoT sensor is alert-only, not evidence of inline prevention. No other VLAN's IDS coverage is implied.
+
+### Pending validation
+
+- [ ] Failed SSH and application logins; alert quality and benign baselines.
+- [ ] Blocked VLAN 81-to-Nextcloud/Servers/Management paths; distinguish permitted ingestion from forbidden SOC management access.
+- [ ] Approved agent/syslog delivery from remaining VMs and OPNsense log categories.
+- [ ] File integrity changes to selected configuration files.
+- [ ] Docker lifecycle events, Wazuh service health, missing telemetry, failed refreshes, and tunnel interruption alerts.
+- [ ] Off-host backup and isolated restore of SOC configuration, custom rules/decoders, and agent enrollment recovery.
+- [ ] Measure Wazuh CPU, RAM, disk consumption, alert volume, and retention headroom on the deployed NucBox; document resource allocations and thresholds.
+
+The [Attack Lab plan](../05_Attack_Lab_and_Detections/01_Attack_Lab_Plan.md) defines subsequent isolated tests; the [operations record](../06_Hardening_Backup_and_Operations/01_Hardening_Backup_and_Operations.md) tracks recovery and hardening.

@@ -20,7 +20,10 @@ credentials/
 backups/
 private/
 
-# Logs and databases
+# Logs, databases and private scan exports
+*.nmap
+*.gnmap
+*.nessus
 *.log
 *.db
 *.sqlite
