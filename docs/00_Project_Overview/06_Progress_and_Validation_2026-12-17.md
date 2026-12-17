@@ -32,7 +32,7 @@ The physical path is OPNsense → Omada switch/AP and the VLAN-aware NucBox upli
 | October – December 9 | Proxmox and initial three application VMs deployed; public sites migrated; private Nextcloud and Jellyfin setup validated. |
 | December 11 | KEV v0.10.0 deployed; encrypted pre-upgrade backup checksum verified, prior images and deployment lock preserved. Controlled refresh, origin/public routes, catalog/CSV, checksum, browser behavior and hostname redirects checked; timer enabled and waiting at closeout. |
 | December 15–16 | Wazuh deployment and telemetry implementation recorded, including NGINX, KEV refresh and tunnel events, then IoT IDS pilot and actual routed HTTPS correlation. |
-| December 17 | External WAN attack-surface assessment requested; assessment remains planned, with no scan output supplied. |
+| December 17 | External IPv4 WAN baseline recorded. Cellular OpenVPN and Nextcloud access succeeded, and Wazuh alerted on repeated inbound firewall blocks. |
 
 ## Verified SOC evidence (December 16 record)
 
@@ -58,7 +58,7 @@ Nextcloud backup and restore were reported by the owner, with separate off-host 
 
 - **December 7 connectivity observation:** One managed client experienced SaaS slowness while a personal wireless client measured 533.5 Mbps download and a wired console measured 659 Mbps. WAN status and inbound blocks to the firewall were reviewed. The measurements are not a controlled comparison; no network root cause or remediation was established.
 - **December 9 trust-boundary review:** Consider isolating non-personal managed endpoints from personal devices, especially same-VLAN traffic that does not traverse OPNsense. No separate zone or policy change is confirmed.
-- **December 17 WAN baseline:** Conduct an authorized off-network assessment and reconcile results with the expected firewall/VPN/tunnel policy. See the [WAN attack-surface validation plan](../06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md). No scan results or public exposure assertions are made here.
+- **December 17 WAN baseline.** The [external IPv4 assessment](../06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md) found all scanned TCP ports filtered. The WAN rules and port forwards showed one inbound UDP allowance for OpenVPN. The cellular session reached Nextcloud, and Wazuh alerted on OPNsense scan blocks. IPv6 and broader access-boundary checks remain separate tests.
 
 ## Next milestones and acceptance criteria
 

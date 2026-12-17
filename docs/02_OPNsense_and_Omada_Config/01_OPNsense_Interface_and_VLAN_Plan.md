@@ -40,7 +40,7 @@ Jellyfin is installed on media-services VM 102 in VLAN 30. The owner verified se
 
 - December 7: The owner investigated a managed client's slow SaaS access, compared performance with personal wireless and wired clients, reviewed WAN status and observed inbound Trusted-zone firewall-bound denial logs. These were separate observations; neither a firewall cause nor a resolved issue was established. Do not broaden firewall policy without matching the relevant flow to the affected connection.
 - December 9: Potential same-zone exposure from externally managed endpoints was considered; no new VLAN or rule has been confirmed.
-- December 17: The owner requested an authorized external WAN assessment plan. No scan results were supplied, so actual current WAN exposure, including any IPv6 and direct management exposure, remains to be checked.
+- **December 17 WAN baseline.** The [external IPv4 test](../06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md) observed all tested TCP ports as filtered. The WAN rule and port-forward review found a single UDP allowance for OpenVPN. Cellular access to Nextcloud through the VPN succeeded. OPNsense logged scan blocks that reached Wazuh.
 
 See the [December 17 validation checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md) and [firewall policy matrix](../01_Network_Design/03_Firewall_Rule_Matrix.md) for planned evidence collection.
 

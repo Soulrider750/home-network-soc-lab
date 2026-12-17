@@ -48,14 +48,14 @@ Allow response traffic through stateful rules. The verified VM 100 agent-to-Wazu
 
 | Control | Evidence through December 17 | Remaining check |
 |---|---|---|
-| Public web path | Both sites returned HTTPS 200 at the December 9 checkpoint through separate outbound tunnels. | Independently inventory inbound WAN exposure (IPv4 and IPv6 if applicable), NAT/port forwards, automatic mappings and origin access; retain sanitized results. |
+| Public web path | Both sites returned HTTPS 200 through separate outbound tunnels on December 9. Direct IPv4 TCP 80 and 443 were filtered from cellular on December 17. | Review automatic mappings and origin access. Check IPv6 separately if applicable. |
 | Private Nextcloud access | Direct Trusted HTTPS and off-LAN VPN connect/disconnect tests passed on two clients. | Verify permitted sources and all relevant denied destinations; confirm no access via the dedicated VPN to internal management, public-project origins or media services. |
 | Media boundary | Initial private Jellyfin admin login passed; VM then stopped pending NAS. | Test approved playback and blocked paths after VM/media deployment resumes. |
 | Management and segmentation | Stage 3 owner-reported tests and selected denial captures exist; a later client slowdown investigation observed firewall-bound denial logs. | Correlate traffic with application symptoms before changing rules; complete the post-cleanup and December service-specific isolation tests. |
 | SOC ingestion | VM 100 agent logging and OPNsense filterlog / IoT VLAN 50 IDS pilot forwarding validated; Dec 16 scheduled KEV refresh alert verified. | Validate denial of access to the SOC dashboard from application VLANs; document additional log-source ingests, transport protection, and retention. |
 | Externally managed endpoints | Risk of sharing the Trusted segment was discussed on December 9. | Assess restricted placement, required authorized access and same-zone exposure; no new rule or VLAN is claimed. |
 
-An external attack-surface assessment was requested on December 17. No scan results or live firewall changes were provided. An external observation cannot by itself establish all internal or IPv6 paths, and inbound tunnel traffic is not equivalent to a direct WAN listener. See the [SOC monitoring record](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md) and the [December 17 validation checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
+The [December 17 WAN assessment](../06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md) reviewed OPNsense WAN rules and NAT port forwards and identified one inbound allowance for the dedicated OpenVPN UDP listener. OpenVPN and Nextcloud access succeeded over cellular. The test covered the external IPv4 path. See the [SOC monitoring record](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md) and the [December 17 validation checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
 
 ## Suggested aliases
 

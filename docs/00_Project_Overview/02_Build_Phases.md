@@ -45,7 +45,8 @@ The portfolio and KEV dashboard moved to VM 100 during the hypervisor rollout. B
 ## Phase 6: Security validation and portfolio evidence — partial validation
 
 - Verify off-LAN VPN-only access and allowed local paths for private applications. Verify management-only paths for Wazuh, infrastructure, and the Omada Controller. Test controller backup/restore and device adoption recovery.
-- Run authorized external WAN exposure validation and controlled Attack Lab tests against approved targets, with temporary test resources separate from the four service VMs. The external baseline was requested December 17; results have not been supplied.
+- The [December 17 external IPv4 baseline](../06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md) recorded TCP and UDP outcomes, verified private OpenVPN access, and confirmed alerting on repeated WAN blocks.
+- Run controlled Attack Lab tests against approved targets, with temporary test resources separate from the four service VMs.
 - Capture sanitized firewall, tunnel, VM, application, Wazuh, and restore evidence.
 - Document deviations, measured capacity, recovery limits, and lessons learned.
 

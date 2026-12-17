@@ -19,7 +19,7 @@ The proposed Attack Lab VLAN provides a controlled place to test systems you own
 
 - Do not attack systems you do not own.
 - Do not run broad public-internet scans or test ISP infrastructure, shared Cloudflare addresses, employer systems, or any unauthorized third-party networks.
-- Treat a narrowly scoped external assessment of the operator's own WAN separately from isolated Attack Lab exercises. Follow the [external validation plan](../06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md); no results are implied.
+- Keep scoped assessments of the operator's WAN separate from isolated Attack Lab exercises. The [December 17 WAN baseline](../06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md) records the external IPv4 test.
 - Only test against your own lab devices.
 - Keep intentionally vulnerable systems isolated.
 - Enable firewall rules only when a test requires them, then disable them afterward.

@@ -3,7 +3,7 @@
 ![Project status](https://img.shields.io/badge/status-Proxmox%20%7C%20services%20%7C%20SOC%20pilot-2563eb)
 ![Focus](https://img.shields.io/badge/focus-network%20security%20%7C%20SOC-0f172a)
 
-> **Project status — December 17, 2026:** All four planned persistent Proxmox VMs have been created. Public portfolio and KEV services are deployed, Nextcloud is private and tested from LAN and VPN clients, and Jellyfin was initialized but remains paused pending NAS storage at the last recorded check. Wazuh 4.14.11 is deployed; verified telemetry includes OPNsense, public-project Linux authentication and NGINX events, KEV refresh and tunnel registration, and an IoT Suricata alert-only pilot. KEV v0.10.0 went live December 11 and a scheduled refresh alert was recorded December 16. See the [current progress and validation checkpoint](docs/00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
+> **Project status — December 17, 2026:** All four planned persistent Proxmox VMs have been created. Public portfolio and KEV services are deployed, Nextcloud is private and tested from LAN and VPN clients, and Jellyfin was initialized but remains paused pending NAS storage at the last recorded check. Wazuh 4.14.11 is deployed; verified telemetry includes OPNsense, public-project Linux authentication and NGINX events, KEV refresh and tunnel registration, and an IoT Suricata alert-only pilot. KEV v0.10.0 went live December 11 and a scheduled refresh alert was recorded December 16. The cellular WAN baseline confirmed the dedicated OpenVPN path to Nextcloud, and Wazuh alerted on repeated inbound scan blocks. See the [current progress and validation checkpoint](docs/00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
 
 ## Project summary
 
@@ -101,6 +101,7 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [x] Deploy Wazuh in VM 103 on VLAN 70; verify dashboard access and initial firewall, Linux authentication and service telemetry
 - [x] Deploy KEV v0.10.0 and verify release checks, manual refresh, and the December 16 scheduled refresh alert
 - [x] Validate routed IoT HTTPS alert delivery from OPNsense Suricata to Wazuh (alert-only pilot)
+- [x] Record an [off-network IPv4 WAN baseline](docs/06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md), reconcile WAN rules and port forwards, and verify VPN access and scan-block alerting
 
 ### Still to implement and verify
 
@@ -110,7 +111,7 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [ ] Extend Wazuh onboarding to Proxmox and private VMs; validate additional logs, file integrity, retention, alert tuning and off-host recovery
 - [ ] Review IoT IDS alert volume and validate wider sensor coverage before expanding it
 - [ ] Complete broader cross-zone denials, Guest peer isolation and post-change logging checks
-- [ ] Perform an authorized external WAN exposure baseline from an off-network vantage point; reconcile findings with OPNsense and VPN policy (no scan results recorded as of December 17)
+- [ ] Validate external IPv6 exposure if globally routed addresses are in use
 - [ ] Review segmentation for non-personal managed devices; no new zone or policy is confirmed
 - [ ] Run authorized Attack Lab tests and capture sanitized evidence
 - [ ] Document the reported Nextcloud restore scope and verify broader off-host recovery

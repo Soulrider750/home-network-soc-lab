@@ -29,6 +29,8 @@ Because the public tunnel is encrypted across the WAN, OPNsense cannot inspect i
 
 The [December 16 implementation update](../00_Project_Overview/03_Implementation_Progress_2026-09-22.md#december-16-2026-implementation-update) records OPNsense filterlog reaching VM 103 over TCP syslog, with rule `100100` recording an approved Wazuh dashboard HTTPS connection. The VM 100 agent also reported a test sudo command under rule `5402`. These are scoped delivery tests; they do not establish complete firewall or authentication monitoring.
 
+The [December 17 cellular WAN baseline](../06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md) added an inbound denial example. OPNsense logged blocks during the initial scan, and Wazuh generated an alert after correlating repeated blocks from the same source.
+
 ## Verified public NGINX logging
 
 Both NGINX containers write access logs to stdout and error logs to stderr. Docker sends both streams to journald on VM 100, and the `public-projects` Wazuh agent forwards the journal events to VM 103.

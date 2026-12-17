@@ -25,12 +25,12 @@ The Omada Controller belongs in a separate NucBox management container on VLAN 1
 
 | Label | Intended path | Evidence / status |
 |---|---|---|
-| R1 Public web | Visitor → Cloudflare HTTPS → site's outbound tunnel → VLAN 81 NGINX → KEV or portfolio | Both public sites returned HTTPS 200 on December 9. Direct WAN exposure and comprehensive origin isolation still require independent checks. |
+| R1 Public web | Visitor → Cloudflare HTTPS → site's outbound tunnel → VLAN 81 NGINX → KEV or portfolio | Both public sites returned HTTPS 200 on December 9. The later cellular test found direct IPv4 TCP 80 and 443 filtered. Comprehensive origin isolation remains open. |
 | R2 Private files | Approved Trusted client or dedicated OpenVPN client → OPNsense → VLAN 80 Nextcloud TCP 443 | Trusted HTTPS and off-network VPN access passed; broader cross-zone and WAN denial tests remain open. |
 | R3 Private media | Approved Trusted or Media client → OPNsense → VLAN 30 Jellyfin on TCP 8096 | Private administrator login tested; VM stopped pending NAS. Playback and denial tests remain open; remote media access is a separate design decision. |
 | R4 Administration | Approved admin client → VLAN 10 infrastructure or restricted VLAN 70 dashboard | Infrastructure and Wazuh dashboard management access documented; Controller planned. No administrative VPN access is established by this checkpoint. |
 | R5 Telemetry | OPNsense and monitored VMs → specific Wazuh ingestion endpoints on VLAN 70 | VM 100 public-project NGINX/tunnel/refresh events and guest sudo authentication, plus OPNsense filterlog and VLAN 50 alert-only Suricata EVE syslog, verified in Wazuh. Broader source onboarding remains open. |
-| X Blocked | Direct WAN access to application/management ports; Public-project VM → personal or management zones; Guest/IoT/Attack Lab → internal zones by default | Required policy. Selected Stage 3 denial evidence exists; complete post-deployment segmentation and external validation remain open. |
+| X Blocked | Direct WAN access to application/management ports; Public-project VM → personal or management zones; Guest/IoT/Attack Lab → internal zones by default | Selected Stage 3 denials and the [external IPv4 WAN baseline](../06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md) are recorded. Comprehensive post-deployment segmentation testing remains open. |
 
 Each public site's tunnel is established **outbound** across OPNsense and the Omada trunk. Cloudflare uses the corresponding tunnel to reach each site. The dedicated OpenVPN endpoint on OPNsense provides remote HTTPS access to Nextcloud only.
 

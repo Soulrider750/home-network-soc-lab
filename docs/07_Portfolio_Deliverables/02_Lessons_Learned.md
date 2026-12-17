@@ -9,7 +9,7 @@ This running journal distinguishes design tradeoffs, tested outcomes, and outsta
 | Four VMs on one NucBox | Separate public projects, personal data, internal media, and SOC workloads | Confirm host capacity, virtual bridge isolation, and restart/restore behavior |
 | Public-projects VLAN 81 | Put KEV and portfolio workloads in a different routed zone from Nextcloud | Systematically test blocked cross-zone paths |
 | Dedicated Nextcloud VPN and private Jellyfin access | Keep private files and video off the public-project tunnels | Verify broader Nextcloud denial paths; verify approved Jellyfin playback after NAS setup and assess remote access separately |
-| Cloudflare Tunnel for public sites | Publish KEV and portfolio without inbound website port forwards | Public HTTPS and origin/tunnel telemetry have been validated for selected paths; independently assess external exposure and wider failure logging |
+| Cloudflare Tunnel for public sites | Publish KEV and portfolio without inbound website port forwards | Public HTTPS and selected origin/tunnel telemetry were verified. A cellular IPv4 test found direct WAN web ports filtered. Broader failure logging remains open. |
 | Omada Controller container on VLAN 10 | Centralize switch/AP management without exposing the controller | Verify container compatibility, capacity, adoption, and recovery |
 | Wazuh on VLAN 70 | Correlate firewall, network IDS, guest and service events | Initial alerts verified; expand guest and hypervisor coverage, file integrity, retention and recovery |
 
