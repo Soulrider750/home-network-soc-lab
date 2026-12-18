@@ -192,7 +192,7 @@ Keep `/etc/kev-dashboard/compose.logging.yaml` in future KEV `web` and `tunnel` 
 
 ### Open implementation work
 
-- **IoT IDS.** Review alert volume before expanding coverage. The [December 17 baseline](#december-17-2026-iot-ids-baseline) records the completed review for the pilot signature.
+- **IoT IDS.** The [December 17 baseline](#december-17-2026-iot-ids-baseline) records the completed review for the pilot signature. The [December 18 rule validation](#december-18-2026-wazuh-suricata-rule-validation) identifies a synthetic non-pilot alert coverage gap; general alert rule deployment and genuine ET Open/botcc validation remain open.
 - **SOC operations.** Extend log coverage to Proxmox and the private service VMs, then validate Docker lifecycle events, file integrity monitoring, log retention, and an off-host SOC configuration restore.
 - **Jellyfin.** Mount the NAS share, add the media library, and verify playback and isolation for approved Trusted and Media clients. [Jellyfin follow-up](../03_Docker_and_Public_Services/04_Jellyfin_Server_Plan.md)
 - **Network and recovery.** Finish the broader cross-zone and Guest peer-isolation tests, Omada Controller adoption and recovery validation, and the Proxmox restart and resource checks. Record the scope of the reported Nextcloud restore. [Deployment follow-up](05_NucBox_and_Service_Deployment_2026-12-09.md#remaining-work)
@@ -200,3 +200,7 @@ Keep `/etc/kev-dashboard/compose.logging.yaml` in future KEV `web` and `tunnel` 
 ## December 17, 2026 IoT IDS baseline
 
 OPNsense recorded five test alerts and zero routine alerts on VLAN 50 from December 16 at 15:00 to December 17 at 15:00, with only `IoT IDS pilot test` enabled. A Threat Hunting search around the OPNsense timestamp confirmed the routed KEV alert under Wazuh rule `100105` at level `3`. [IoT IDS pilot](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md#iot-vlan-50-ids-pilot)
+
+## December 18, 2026 Wazuh Suricata rule validation
+
+The owner confirmed the existing Suricata decoder and pilot rule configuration, the historical pilot match (`100105`, level `3`), and the expected EVE field extraction in Wazuh Ruleset test. A synthetic ET BOTCC-style sample decoded successfully but did not match an alerting rule. No genuine ET detection or live ingestion failure was demonstrated. A general Suricata alert rule is proposed; deployment is deferred until the observation period and prerequisite checks conclude. [Detailed validation record](../04_SOC_and_Monitoring/02_Suricata_Rule_Validation_2026-12-18.md)

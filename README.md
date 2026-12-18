@@ -4,6 +4,8 @@
 ![Focus](https://img.shields.io/badge/focus-network%20security%20%7C%20SOC-0f172a)
 
 > **Project status — December 17, 2026:** All four planned persistent Proxmox VMs have been created. Public portfolio and KEV services are deployed, Nextcloud is private and tested from LAN and VPN clients, and Jellyfin was initialized but remains paused pending NAS storage at the last recorded check. Wazuh 4.14.11 is deployed; verified telemetry includes OPNsense, public-project Linux authentication and NGINX events, KEV refresh and tunnel registration, and an IoT Suricata alert-only pilot. KEV v0.10.0 went live December 11 and a scheduled refresh alert was recorded December 16. The cellular WAN baseline confirmed the dedicated OpenVPN path to Nextcloud, and Wazuh alerted on repeated inbound scan blocks. See the [current progress and validation checkpoint](docs/00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
+>
+> **December 18 follow-up:** Isolated Wazuh rule testing confirmed the IoT pilot and EVE parser, but a synthetic non-pilot sample matched no alerting rule. Broader alert coverage remains proposed; see the [Suricata rule validation record](docs/04_SOC_and_Monitoring/02_Suricata_Rule_Validation_2026-12-18.md).
 
 ## Project summary
 
@@ -109,7 +111,7 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [ ] Adopt switch/AP into the Omada Controller during a separate change and repeat trunk, SSID, DHCP, management, and isolation tests
 - [ ] Mount the Jellyfin NAS share, add media libraries, and test approved-client playback and isolation
 - [ ] Extend Wazuh onboarding to Proxmox and private VMs; validate additional logs, file integrity, retention, alert tuning and off-host recovery
-- [ ] Review IoT IDS alert volume and validate wider sensor coverage before expanding it
+- [ ] Complete the ET Open/botcc observation and review, validate the proposed general Suricata rule, and measure alert volume before expanding sensor coverage
 - [ ] Complete broader cross-zone denials, Guest peer isolation and post-change logging checks
 - [ ] Validate external IPv6 exposure if globally routed addresses are in use
 - [ ] Review segmentation for non-personal managed devices; no new zone or policy is confirmed
@@ -149,6 +151,7 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 ### SOC, testing, and operations
 
 - [Wazuh SOC Monitoring and Validation](docs/04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md)
+- [Suricata Rule Validation — December 18, 2026](docs/04_SOC_and_Monitoring/02_Suricata_Rule_Validation_2026-12-18.md)
 - [Attack Lab Plan](docs/05_Attack_Lab_and_Detections/01_Attack_Lab_Plan.md)
 - [Hardening, Backup, and Operations](docs/06_Hardening_Backup_and_Operations/01_Hardening_Backup_and_Operations.md)
 - [WAN Attack-Surface Validation — December 17, 2026](docs/06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md)

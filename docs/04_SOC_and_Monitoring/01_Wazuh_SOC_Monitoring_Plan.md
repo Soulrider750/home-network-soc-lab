@@ -1,6 +1,6 @@
 # Wazuh SOC Monitoring Plan and Implementation Status
 
-**Status as of December 17, 2026: deployed; selected onboarding and detection pilots verified.** Wazuh is no longer a planned-only workload. The record below preserves implemented configuration and recorded live tests; it is not an assertion that every planned telemetry source, isolation control, or recovery path has been validated. See the [current progress checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
+**Status as of December 18, 2026: deployed; selected onboarding and detection pilots verified.** Wazuh is no longer a planned-only workload. The record below preserves implemented configuration and recorded live tests; it is not an assertion that every planned telemetry source, isolation control, or recovery path has been validated. See the [current progress checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
 
 ## Purpose and placement
 
@@ -89,6 +89,8 @@ The pilot setup uses `/var/ossec/etc/decoders/opnsense_suricata_decoder.xml` on 
 
 **24-hour alert baseline verified.** From 15:00 on December 16 to 15:00 on December 17, 2026, OPNsense recorded five test alerts and zero routine alerts on VLAN 50. `IoT IDS pilot test` was the only enabled signature. The initial Threat Hunting searches for the selected window returned zero hits. A follow-up search around the OPNsense timestamp confirmed the routed KEV test under Wazuh rule `100105` at level `3`.
 
+**December 18 isolated decoder and rule validation.** The owner confirmed the historical pilot matched rule `100105` at level `3` and validated the expected Suricata EVE fields. A synthetic event derived from the pilot with changed signature text parsed successfully in Wazuh Ruleset test but matched no alerting rule. This demonstrates a coverage gap for the tested sample, not a missed genuine ET Open/botcc event. A general alert rule is proposed, not deployed; implementation is gated on completion of the IDS observation and checks. See the [December 18 rule validation record](02_Suricata_Rule_Validation_2026-12-18.md) for the candidate, acceptance criteria and rollback.
+
 Traffic switched directly between VLAN 50 devices may bypass the gateway sensor.
 
 ## File integrity monitoring
@@ -105,11 +107,13 @@ Set guest-specific targets for service configuration, deployment manifests, and 
 - [x] Verify KEV manual and scheduled refresh success ingestion (100103); a timer-triggered alert was recorded on December 16.
 - [x] Verify KEV tunnel registration ingestion (100104) and post-test public HTTPS.
 - [x] Verify OPNsense IoT IDS pilot alert ingestion (100105), including after a manager restart and during a routed client HTTPS check.
+- [x] Verify the historical IDS pilot match and expected decoded EVE fields in isolated Ruleset test; confirm a synthetic non-pilot sample parses but matches no alerting rule.
 
 These are recorded successful tests of specific telemetry paths and rule conditions. The marker-based rules are pilots, not comprehensive detection of all malicious requests, tunnel failures, or IDS events. The IoT sensor is alert-only, not evidence of inline prevention. No other VLAN's IDS coverage is implied.
 
 ### Pending validation
 
+- [ ] Complete the ET Open/botcc observation and review OPNsense detections, then implement and validate the proposed broader Suricata alert rule. Genuine ET alert coverage remains unverified.
 - [ ] Failed SSH and application logins; alert quality and benign baselines.
 - [ ] Blocked VLAN 81-to-Nextcloud/Servers/Management paths; distinguish permitted ingestion from forbidden SOC management access.
 - [ ] Approved agent/syslog delivery from remaining VMs and OPNsense log categories.
