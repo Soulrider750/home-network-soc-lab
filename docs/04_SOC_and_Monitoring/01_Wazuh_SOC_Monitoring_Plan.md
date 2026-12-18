@@ -87,7 +87,9 @@ The pilot setup uses `/var/ossec/etc/decoders/opnsense_suricata_decoder.xml` on 
 
 **Routed HTTPS verified.** A client on VLAN 50 made an HTTPS request to the public KEV `/data/metadata.json` endpoint and received HTTP `200`. The owner matched the `IoT IDS pilot test` alert in OPNsense and Wazuh Threat Hunting, where it appeared under rule `100105` at level `3`. The owner restored the original OPNsense pilot rule after the test.
 
-Review alert volume before expanding coverage. Traffic switched directly between VLAN 50 devices may bypass the gateway sensor.
+**24-hour alert baseline verified.** From 15:00 on December 16 to 15:00 on December 17, 2026, OPNsense recorded five test alerts and zero routine alerts on VLAN 50. `IoT IDS pilot test` was the only enabled signature. The initial Threat Hunting searches for the selected window returned zero hits. A follow-up search around the OPNsense timestamp confirmed the routed KEV test under Wazuh rule `100105` at level `3`.
+
+Traffic switched directly between VLAN 50 devices may bypass the gateway sensor.
 
 ## File integrity monitoring
 
