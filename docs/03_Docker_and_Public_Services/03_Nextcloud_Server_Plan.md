@@ -1,6 +1,6 @@
 # Nextcloud Server Plan
 
-**Status as of December 17, 2026:** Deployed, with private LAN and off-LAN VPN access and sync verified at the last documented checkpoint (December 9). All later validation items below remain open unless separately recorded. See the [December 17 progress and validation checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
+**Status as of December 22, 2026:** Deployed, with private LAN and off-LAN VPN access and sync verified at the December 9 checkpoint. VM 101 was running during the December 22 resource baseline (2 vCPUs, 4 GiB RAM, 64 GiB boot disk; automatic startup not enabled). This was not a new application-access test. Later validation items below remain open unless separately recorded. See the [December 17 progress and validation checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
 
 ## Purpose and placement
 
@@ -27,6 +27,6 @@ The dedicated drive completed a full read scan with zero reported errors. It rem
 
 ## Backup and validation
 
-The owner reported a successful restore test and off-host backup copies on a Mac and removable storage. Document whether the recoverable copy contains the matching database, configuration, and user files. Automated network backups are deferred.
+The owner reported a successful restore test and off-host backup copies on a Mac and removable storage. Document whether the recoverable copy contains the matching database, configuration, and user files. Automated network backups are deferred. The [December 22 resource baseline](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) records that the approximately 2 TB attached data disk has `backup=0` in the VM configuration and therefore is excluded from Proxmox VM backups. Verify that separate off-host backups cover user data and are recoverable together with the database and configuration. Confirm intended VM startup and dependency behavior before a planned restart test.
 
 The initial access and sync tests are complete: the desktop client integrated with macOS Finder, test-folder sync passed, and a Mac-uploaded file opened on Android. These client-path tests are not a comprehensive proof of denied access from other zones. Follow-up includes broader WAN and cross-zone denial tests, failed-login logging, an update review, and verifying that the OPNsense backup includes the later Trusted-access rule. A December maintenance check surfaced a missing HSTS warning and incomplete upload errors. The cause of the upload errors remains open.

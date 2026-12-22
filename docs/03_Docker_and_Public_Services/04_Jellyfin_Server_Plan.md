@@ -1,6 +1,6 @@
 # Jellyfin Server Plan
 
-**Initial setup complete as of December 9, 2026.** The owner signed in from the wired ParrotOS workstation and skipped library setup. VM 102 was stopped while NAS storage is pending. No subsequent running-state or playback evidence is recorded in the [December 17 progress and validation checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
+**Initial setup complete as of December 9, 2026.** The owner signed in from the wired ParrotOS workstation and skipped library setup. VM 102 was stopped while NAS storage is pending. The [December 22 infrastructure resource baseline](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) confirmed VM 102 remained stopped, with 2 vCPUs, 4 GiB RAM and a 32 GiB boot disk configured and automatic startup not enabled. Playback/transcoding capacity has not been measured.
 
 ## Purpose and placement
 
@@ -27,4 +27,4 @@ The [deployment checkpoint](../00_Project_Overview/05_NucBox_and_Service_Deploym
 
 ## Validation and recovery
 
-Before resuming the VM, record the installed image version/digest, allocated resources, and planned NAS mount/access boundary. Recheck the firewall policy after the setup-related DNS and package-update changes. After mounting the NAS share, verify that Jellyfin can read it and add the libraries. Configure Jellyfin startup to wait for the mounted share before scanning. Test approved local playback, blocked WAN and public-tunnel access, and denied cross-zone paths. If remote playback is added, test its private VPN path. Verify failed-login events after Jellyfin telemetry is onboarded to the deployed Wazuh instance. Back up Jellyfin configuration and metadata separately from replaceable media, and decide media backup scope before testing a restore.
+Before resuming the VM, record the installed image version/digest, confirm the recorded allocations remain appropriate, and document the planned NAS mount/access boundary. Recheck the firewall policy after the setup-related DNS and package-update changes. After mounting the NAS share, verify that Jellyfin can read it and add the libraries. Configure Jellyfin startup to wait for the mounted share before scanning. Test approved local playback, blocked WAN and public-tunnel access, and denied cross-zone paths. If remote playback is added, test its private VPN path. Verify failed-login events after Jellyfin telemetry is onboarded to the deployed Wazuh instance. Back up Jellyfin configuration and metadata separately from replaceable media, and decide media backup scope before testing a restore.

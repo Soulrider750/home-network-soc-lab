@@ -34,13 +34,19 @@ The KEV dashboard and portfolio each use their own outbound Cloudflare Tunnel fr
 
 The dedicated OpenVPN instance on OPNsense pushes a route to the Nextcloud host only (`/32`). Its client rule permits TCP 443 to that host. Approved Trusted clients use HTTPS directly. During VPN setup, the VPN connected but HTTPS initially timed out; scoped TCP MSS normalization restored the tested HTTPS path. The underlying packet-loss cause is unconfirmed. Off-network macOS and Android connected/disconnected access checks passed; broader denials remain open. See the [deployment record](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) for test results.
 
-Jellyfin is installed on media-services VM 102 in VLAN 30. The owner verified setup and administrator login on TCP 8096 from the wired administration client. The VM is stopped pending the NAS media library. Any later remote playback needs a separate access design that preserves the Nextcloud VPN scope. See the [Jellyfin plan](../03_Docker_and_Public_Services/04_Jellyfin_Server_Plan.md).
+Jellyfin is installed on media-services VM 102 in VLAN 30. The owner verified setup and administrator login on TCP 8096 from the wired administration client. The VM remained stopped at the December 22 resource baseline pending the NAS media library. Any later remote playback needs a separate access design that preserves the Nextcloud VPN scope. See the [Jellyfin plan](../03_Docker_and_Public_Services/04_Jellyfin_Server_Plan.md).
 
 ## December operational follow-up
 
 - December 7: The owner investigated a managed client's slow SaaS access, compared performance with personal wireless and wired clients, reviewed WAN status and observed inbound Trusted-zone firewall-bound denial logs. These were separate observations; neither a firewall cause nor a resolved issue was established. Do not broaden firewall policy without matching the relevant flow to the affected connection.
 - December 9: Potential same-zone exposure from externally managed endpoints was considered; no new VLAN or rule has been confirmed.
 - **December 17 WAN baseline.** The [external IPv4 test](../06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md) observed all tested TCP ports as filtered. The WAN rule and port-forward review found a single UDP allowance for OpenVPN. Cellular access to Nextcloud through the VPN succeeded. OPNsense logged scan blocks that reached Wazuh.
+
+### December 22 OPNsense resource baseline
+
+The read-only [infrastructure resource baseline](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) recorded an Intel Celeron N5105 (4 cores/4 threads), OPNsense 26.7.11p3, about three days uptime, both WAN gateways active, and a load average of 0.33/0.23/0.18. Dashboard memory usage was 672 of 7,921 MB (8.48%); disk usage was approximately 1.4 of 114.1 GB (1% displayed). Historical free memory remained near 79%; the memory graph and dashboard use different categories. User and system CPU components together typically totaled roughly 13–17% over the displayed history. Sampled mbuf allocation (current plus cache) was approximately 15,748 of 492,666 (3.2% of the displayed maximum).
+
+The observed normal workload indicated resource headroom, not validated maximum routing, VPN or IDS throughput. Firewall state counts varied; the configured state limit, swap, thermal health and Suricata packet-drop statistics were not independently assessed. CPU temperature was reported as a constant 0.1°C and is not credible thermal evidence. Verify sensor/reporting accuracy and monitor firewall resources and IDS statistics under representative load before further IDS expansion or capacity claims. The resource baseline did not alter firewall or IDS configuration and is separate from the detection review documented in the SOC monitoring record.
 
 See the [December 17 validation checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md) and [firewall policy matrix](../01_Network_Design/03_Firewall_Rule_Matrix.md) for planned evidence collection.
 

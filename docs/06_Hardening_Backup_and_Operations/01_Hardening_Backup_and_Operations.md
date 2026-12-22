@@ -1,6 +1,6 @@
 # Hardening, Backup, and Operations Status and Plan
 
-The [December 9 deployment checkpoint](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) records the completed OPNsense exports, checksum-verified pre-migration archives, and the owner-reported Nextcloud restore. The [December 17 current progress checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md) adds the December 11 KEV release and the validated SOC/IDS pilots. The restore scope, automated network backups, and full-host recovery remain open.
+The [December 9 deployment checkpoint](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) records the completed OPNsense exports, checksum-verified pre-migration archives, and the owner-reported Nextcloud restore. The [December 17 current progress checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md) adds the December 11 KEV release and the validated SOC/IDS pilots. The [December 22 infrastructure resource baseline](03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) establishes current normal-operation resource measurements on the Proxmox host, Wazuh VM and indexer, and OPNsense. The restore scope, automated network backups, and full-host recovery remain open.
 
 ## Recorded security and recovery milestones
 
@@ -12,6 +12,7 @@ The [December 9 deployment checkpoint](../00_Project_Overview/05_NucBox_and_Serv
 | KEV December 11 release | The owner-confirmed [publishing record](https://github.com/Soulrider750/cisa-kev-prioritization-dashboard/blob/main/PUBLISHING_STATUS.md) documents deployment of v0.10.0, checksum verification of the encrypted pre-upgrade backup after read-only remount, and retention of prior images and the deployment lock. This verifies archive integrity, not a full rollback or host restore. |
 | KEV December 11 application security audit | The retained application audit reported six medium and four low findings; no high or critical issue was established within its assessed scope. Effective firewall, Proxmox, guest/Docker runtime, Cloudflare settings and deployed image digests were not fully validated. Track findings to documented remediation or acceptance; do not infer that the entire network is secure. |
 | SOC monitoring | Wazuh VM, OPNsense filterlog, VM 100 sudo, NGINX access/error pilots, KEV tunnel and refresh success alerts, and alert-only IoT IDS ingestion have recorded live tests. Full onboarding, health/failure alerts, retention and isolated recovery tests remain open. See [SOC monitoring](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md). |
+| December 22 resource baseline | Proxmox, the Wazuh VM/indexer, and OPNsense showed headroom during sampled normal operation. All four Wazuh services were active; indexer primary shards were assigned. No peak-load or recovery test was conducted. The nine observed alert indices had no replicas, and no ISM policy was reported. |
 
 ## Infrastructure hardening
 
@@ -37,7 +38,7 @@ The Omada Controller container's resource allocation and compatibility remain to
 | Omada Controller and device configuration | Export controller settings and relevant data off-host after adoption/changes; verify restore and device reconnection |
 | Hypervisor configuration and VM definitions | Off-host copy sufficient to rebuild VLAN-aware bridge and guests |
 | Public-projects VM | Versioned deployment config, KEV data, portfolio files, tunnel configuration/credential held separately, and tested restore |
-| Nextcloud VM | Coordinated app files, user data, configuration, database, and cache rebuild procedure |
+| Nextcloud VM | Coordinated app files, user data, configuration, database, and cache rebuild procedure; the attached approximately 2 TB data disk is explicitly excluded from Proxmox VM backups (`backup=0`), so verify a separate data backup and recovery path |
 | Media/internal-services VM | Jellyfin config/metadata and chosen media scope |
 | SOC VM | Wazuh configuration, rules, and retention/rebuild plan; size log backups deliberately |
 | Documentation and sanitized evidence | Versioned repository plus separate recovery copy |
@@ -56,7 +57,21 @@ Use a separate encrypted USB drive or NAS for off-host copies; confirm capacity 
 
 ## Operational routine
 
-Review firewall denials, tunnel health, public HTTP responses, guest/host updates, Wazuh alerts, backup success, free storage, and restore evidence on a schedule chosen during implementation. Record capacity measurements before deciding whether a second physical host is needed.
+Review firewall denials, tunnel health, public HTTP responses, guest/host updates, Wazuh alerts, backup success, free storage, and restore evidence on a schedule chosen during implementation. Use the December 22 baseline as the normal-operation comparison point when measuring new workload, telemetry, and storage growth before deciding whether a second physical host is needed. The baseline is not a demonstration of simultaneous operation of all planned services, peak-load capacity, successful ingestion from every source, or restore readiness.
+
+### December 22 resource and operations findings
+
+| Area | Observation and follow-up |
+|---|---|
+| Proxmox | 17.69 of 31.12 GiB RAM used (56.85–56.86%), approximately 13 GiB available, no swap used, local storage 9.69% used and thin pool 13.80% used. CPU utilization was generally low; brief I/O pressure peaks approached 5%, with no sustained pressure visible. Correlate any recurring spikes with workload/backup activity. Review the non-production-ready repository warning and patching policy separately. |
+| Guest startup | VMs 100, 101 and 103 were running; VM 102 was stopped. Start-at-boot was enabled only for VM 100. Confirm intended dependencies/startup order and test recovery in an approved maintenance window before altering settings. |
+| Wazuh capacity | Guest reported 4.5 GiB available of 7.8 GiB usable RAM, root filesystem 28% used, and 99–100% CPU idle in a short sample. Manager, indexer, dashboard and Filebeat were all active. No immediate capacity increase is indicated by this sample. |
+| Indexer resilience | Single-node cluster was yellow: 74 active primary shards and seven unassigned replicas, with 31% filesystem usage. All nine observed daily alert indices were green (three primary shards and zero replicas each). Determine the affected replica allocations and recovery requirements; do not change replica settings merely to obtain green status. |
+| Alert retention | ISM returned zero configured policies and zero managed alert indices. This does not establish whether any external cleanup exists. Define a retention period with evidence, recovery and growth requirements, then verify policy application for both existing and future alert indices before introducing deletion. |
+| OPNsense | Dashboard memory 8.48%, disk approximately 1% used; CPU user and system components typically totaled roughly 13–17% over the displayed history. Mbuf use remained far below the displayed limit. The reported CPU-temperature graph remained at 0.1°C and is unusable as thermal evidence. Verify the sensor, swap, configured state limit and Suricata packet-drop statistics separately. |
+| Supplemental workload data | Capture the missing per-VM utilization histories and representative peak-workload data (including Jellyfin activation and increased IDS/SOC telemetry) before resizing, adding workloads, or claiming capacity under load. |
+
+Provisional lab monitoring targets for subsequent comparisons are sustained CPU below 70%, available host/guest RAM at least 20%, storage below 75%, minimal sustained swap activity, and low/stable I/O delay. These are proposed operational thresholds, not vendor requirements or validated capacity limits. Schedule and approve any remediation separately; the baseline assessment changed no service, infrastructure, IDS or retention configuration.
 
 ## Recent operational observations and next checks
 

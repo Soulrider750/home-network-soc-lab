@@ -3,9 +3,11 @@
 ![Project status](https://img.shields.io/badge/status-Proxmox%20%7C%20services%20%7C%20SOC%20pilot-2563eb)
 ![Focus](https://img.shields.io/badge/focus-network%20security%20%7C%20SOC-0f172a)
 
-> **Project status — December 17, 2026:** All four planned persistent Proxmox VMs have been created. Public portfolio and KEV services are deployed, Nextcloud is private and tested from LAN and VPN clients, and Jellyfin was initialized but remains paused pending NAS storage at the last recorded check. Wazuh 4.14.11 is deployed; verified telemetry includes OPNsense, public-project Linux authentication and NGINX events, KEV refresh and tunnel registration, and an IoT Suricata alert-only pilot. KEV v0.10.0 went live December 11 and a scheduled refresh alert was recorded December 16. The cellular WAN baseline confirmed the dedicated OpenVPN path to Nextcloud, and Wazuh alerted on repeated inbound scan blocks. See the [current progress and validation checkpoint](docs/00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
+> **Deployment checkpoint — December 17, 2026:** All four planned persistent Proxmox VMs have been created. Public portfolio and KEV services are deployed, Nextcloud is private and tested from LAN and VPN clients, and Jellyfin was initialized but remains paused pending NAS storage at the last recorded check. Wazuh 4.14.11 is deployed; verified telemetry includes OPNsense, public-project Linux authentication and NGINX events, KEV refresh and tunnel registration, and an IoT Suricata alert-only pilot. KEV v0.10.0 went live December 11 and a scheduled refresh alert was recorded December 16. The cellular WAN baseline confirmed the dedicated OpenVPN path to Nextcloud, and Wazuh alerted on repeated inbound scan blocks. See the [December 17 progress and validation checkpoint](docs/00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
 >
-> **December 18 follow-up:** Isolated Wazuh rule testing confirmed the IoT pilot and EVE parser, but a synthetic non-pilot sample matched no alerting rule. Broader alert coverage remains proposed; see the [Suricata rule validation record](docs/04_SOC_and_Monitoring/02_Suricata_Rule_Validation_2026-12-18.md).
+> **December 18 follow-up:** Isolated Wazuh rule testing confirmed the IoT pilot and EVE parser, but a synthetic non-pilot sample matched no alerting rule. Broader alert coverage was proposed; see the [Suricata rule validation record](docs/04_SOC_and_Monitoring/02_Suricata_Rule_Validation_2026-12-18.md).
+>
+> **December 22 update:** The VLAN 50 ET Open/botcc observation review is complete; no genuine botcc detections were recorded, and the expansion test matched existing Wazuh rule `100106`. Broader coverage and the first genuine feed correlation remain unverified. The [infrastructure resource baseline](docs/06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) is established for sampled normal operation. No immediate capacity upgrade is indicated; retention, startup and recovery, and peak-load testing remain open.
 
 ## Project summary
 
@@ -20,9 +22,9 @@ This project uses a segmented home network for public cybersecurity portfolio se
 | **Media/internal services · VM 102** | Jellyfin | **30** Servers | Initial private login tested. VM stopped and media library empty pending NAS storage. |
 | **SOC · VM 103** | Wazuh 4.14.11 manager, indexer, and dashboard | **70** SOC | Deployed. Approved dashboard access and selected log sources verified; broader coverage and recovery remain open. |
 
-Docker Compose runs inside the Linux application VMs. Proxmox management stays on VLAN 10. The Omada Controller is planned in a separate management container on VLAN 10, pending capacity validation. Temporary Attack Lab systems are outside the four persistent VM roles. AdGuard DNS, Uptime Kuma, CrowdSec/Fail2Ban-style controls, and additional sensing are later candidates that require separate placement and capacity decisions.
+Docker Compose runs inside the Linux application VMs. Proxmox management stays on VLAN 10. The Omada Controller is planned in a separate management container on VLAN 10, pending controller-specific capacity and adoption validation. Temporary Attack Lab systems are outside the four persistent VM roles. AdGuard DNS, Uptime Kuma, CrowdSec/Fail2Ban-style controls, and additional sensing are later candidates that require separate placement and capacity decisions.
 
-The owner-provided NucBox specifications are an Intel Core i9-13900HK, 32 GB DDR5 RAM, and a 1 TB SSD. Usable storage and headroom for the remaining workloads still need measurement.
+The owner-provided NucBox specifications are an Intel Core i9-13900HK, 32 GB DDR5 RAM, and a 1 TB SSD. The December 22 baseline measured 31.12 GiB usable RAM, approximately 13 GiB available, a 13.8%-used VM thin pool, and low host CPU utilization. VMs 100, 101 and 103 were running (10 vCPUs and 16 GiB RAM allocated); VM 102 remained stopped. Resources are sufficient for the observed workload, not yet validated for all planned services or peak demand.
 
 ## Network and trust boundaries
 
@@ -61,7 +63,7 @@ Wazuh is deployed on VLAN 70. The December 16 implementation record shows end-to
 
 The encrypted public tunnels are not a source of HTTP request plaintext at OPNsense; origin and application telemetry provide that visibility. Proxmox and private-service log onboarding, Docker lifecycle events, file-integrity monitoring, retention, alert quality, and off-host SOC recovery remain open. See the [Wazuh monitoring record](docs/04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md).
 
-The deployed VMs share the NucBox's physical failure risk. The owner reported a tested Nextcloud restore and off-host backup copies. Automated network backups are deferred. CPU, RAM, disk, Wazuh retention, and Jellyfin transcoding still need measurement before allocating resources to the remaining services. A later ThinkCentre could host the Public Projects VM while retaining its VLAN 81 policy and public hostnames after a verified cutover.
+The deployed VMs share the NucBox's physical failure risk. The owner reported a tested Nextcloud restore and off-host backup copies. Automated network backups are deferred. The December 22 read-only baseline found no sustained CPU, memory or I/O bottlenecks; Wazuh had approximately 4.5 GiB available RAM and all four core services active. The single-node indexer was yellow with all primary shards active; all nine alert indices were green, but no Index State Management (ISM) retention policy was configured in the returned evidence. Only VM 100 had automatic startup enabled; Nextcloud's externally attached data disk was excluded from VM backups. Validate startup dependencies, independent data recovery, retention, per-workload/peak utilization and Jellyfin transcoding before further expansion. A later ThinkCentre could host the Public Projects VM while retaining its VLAN 81 policy and public hostnames after a verified cutover.
 
 ## Stage 3 network cutover
 
@@ -103,20 +105,23 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [x] Deploy Wazuh in VM 103 on VLAN 70; verify dashboard access and initial firewall, Linux authentication and service telemetry
 - [x] Deploy KEV v0.10.0 and verify release checks, manual refresh, and the December 16 scheduled refresh alert
 - [x] Validate routed IoT HTTPS alert delivery from OPNsense Suricata to Wazuh (alert-only pilot)
+- [x] Establish the [normal-operation infrastructure resource baseline](docs/06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) for Proxmox, Wazuh and OPNsense, including current alert-index retention status
+- [x] Complete the VLAN 50 ET Open/botcc observation review and compare available Wazuh evidence; test alerts only, with no genuine feed detection recorded
 - [x] Record an [off-network IPv4 WAN baseline](docs/06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md), reconcile WAN rules and port forwards, and verify VPN access and scan-block alerting
 
 ### Still to implement and verify
 
-- [ ] Record the NucBox hardware and storage headroom for the remaining services, and verify VM startup after a host reboot
+- [ ] Review and validate VM startup dependencies and recovery after a planned host reboot; collect per-VM historical utilization and representative peak-load measurements before further expansion
 - [ ] Adopt switch/AP into the Omada Controller during a separate change and repeat trunk, SSID, DHCP, management, and isolation tests
 - [ ] Mount the Jellyfin NAS share, add media libraries, and test approved-client playback and isolation
 - [ ] Extend Wazuh onboarding to Proxmox and private VMs; validate additional logs, file integrity, retention, alert tuning and off-host recovery
-- [ ] Complete the ET Open/botcc observation and review, validate the proposed general Suricata rule, and measure alert volume before expanding sensor coverage
+- [ ] Review the existing Wazuh expansion-test rule 100106 and validate broader Suricata rule coverage without changing the validated pilot 100105; correlate the first genuine feed alert and measure alert volume before expanding sensor coverage
 - [ ] Complete broader cross-zone denials, Guest peer isolation and post-change logging checks
 - [ ] Validate external IPv6 exposure if globally routed addresses are in use
 - [ ] Review segmentation for non-personal managed devices; no new zone or policy is confirmed
 - [ ] Run authorized Attack Lab tests and capture sanitized evidence
-- [ ] Document the reported Nextcloud restore scope and verify broader off-host recovery
+- [ ] Document the reported Nextcloud restore scope, verify independent backup/recovery of its external data disk, and verify broader off-host recovery
+- [ ] Verify firewall thermal telemetry and packet-drop statistics, and monitor brief host I/O-pressure spikes
 
 ## Documentation
 
@@ -127,7 +132,7 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [Implementation Progress — September 22, 2026](docs/00_Project_Overview/03_Implementation_Progress_2026-09-22.md)
 - [Stage 3 Completion — September 23, 2026](docs/00_Project_Overview/04_Stage_3_Completion_2026-09-23.md)
 - [NucBox and Service Deployment — December 9, 2026](docs/00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md)
-- [Current Progress and Validation — December 17, 2026](docs/00_Project_Overview/06_Progress_and_Validation_2026-12-17.md)
+- [Progress and Validation — December 17, 2026](docs/00_Project_Overview/06_Progress_and_Validation_2026-12-17.md)
 
 ### Network design
 
@@ -155,6 +160,7 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [Attack Lab Plan](docs/05_Attack_Lab_and_Detections/01_Attack_Lab_Plan.md)
 - [Hardening, Backup, and Operations](docs/06_Hardening_Backup_and_Operations/01_Hardening_Backup_and_Operations.md)
 - [WAN Attack-Surface Validation — December 17, 2026](docs/06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md)
+- [Infrastructure Resource Utilization Baseline — December 22, 2026](docs/06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md)
 - [Management VLAN Access Troubleshooting — September 23, 2026](docs/06_Hardening_Backup_and_Operations/incidents/2026-09-23-mgmt-to-legacy-management-access.md)
 - [Planning Milestone](docs/07_Portfolio_Deliverables/01_Portfolio_Case_Study_Planning_Milestone.md)
 - [Implementation Milestone](docs/07_Portfolio_Deliverables/03_Portfolio_Case_Study_Implementation_Milestone.md)

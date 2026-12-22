@@ -1,6 +1,6 @@
 # Wazuh SOC Monitoring Plan and Implementation Status
 
-**Status as of December 18, 2026: deployed; selected onboarding and detection pilots verified.** Wazuh is no longer a planned-only workload. The record below preserves implemented configuration and recorded live tests; it is not an assertion that every planned telemetry source, isolation control, or recovery path has been validated. See the [current progress checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md).
+**Status as of December 22, 2026: deployed; selected onboarding and detection pilots verified; observed-workload resource baseline recorded.** Wazuh is no longer a planned-only workload. The record below preserves implemented configuration and recorded live tests; it is not an assertion that every planned telemetry source, isolation control, or recovery path has been validated. See the [December 17 progress checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md) and [December 22 infrastructure resource baseline](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md).
 
 ## Purpose and placement
 
@@ -19,8 +19,8 @@ Wazuh shares physical hardware with the services it monitors, so a NucBox outage
 | NucBox hypervisor | Planned onboarding; not verified | Host authentication, updates, VM lifecycle, configuration changes |
 | Public-projects VM | Test sudo event (5402); NGINX access/error events, KEV refresh success, KEV tunnel registration delivered through the Wazuh agent; selected rules verified | Broader Linux auth, Docker lifecycle, portfolio tunnel health, comprehensive failure and anomaly detection |
 | Nextcloud VM | Application deployed; Wazuh ingestion not verified | Authentication, app errors, database/backup status, Linux auth, Docker events |
-| Media/internal-services VM | Jellyfin setup completed, VM stopped pending NAS as of December 9; Wazuh ingestion not verified | Authentication/playback errors, Linux auth, Docker events |
-| SOC VM | Manager-local alert identity verified after hostname correction | Service-health alerting, storage, retention, administrator actions |
+| Media/internal-services VM | Jellyfin setup completed, VM still stopped pending NAS at the December 22 resource baseline; Wazuh ingestion not verified | Authentication/playback errors, Linux auth, Docker events |
+| SOC VM | Manager-local alert identity verified after hostname correction; the December 22 read-only resource baseline recorded the four core services active, guest storage headroom, and unmanaged alert indices | Service-health alerting, retention policy, administrator actions, and backup/recovery validation |
 | Temporary Attack Lab | Planned; selected controlled detection pilots already documented on operating infrastructure | Full scenario set on isolated targets and repeatable reporting |
 
 Because the public tunnel is encrypted across the WAN, OPNsense cannot inspect individual HTTP requests inside it. Correlate NGINX, application, tunnel, and guest telemetry for public-site visibility.
@@ -95,11 +95,19 @@ Traffic switched directly between VLAN 50 devices may bypass the gateway sensor.
 
 ### ET Open/botcc observation review
 
-The owner confirmed that VLAN 50 was in alert-only mode and `ET Open/botcc` was enabled and loaded. The feed showed a last update of December 19, 2026, and the Suricata log showed successful rule reloads. The temporary `IoT IDS expansion test` signature was disabled at the time of review.
+In the December 22 review, the owner confirmed that VLAN 50 was in alert-only mode and `ET Open/botcc` was enabled and loaded. The feed showed a last update of December 19, 2026, and the Suricata log showed successful rule reloads. The temporary `IoT IDS expansion test` signature was disabled at the time of review.
 
 OPNsense showed only the December 19 test alerts and zero genuine botcc detections in the reviewed logs. A seven-day Wazuh Threat Hunting search showed only the Suricata test alerts. The December 19 expansion test appeared in both OPNsense and Threat Hunting, where it matched rule `100106` at level `3`. The owner confirmed the rule is present in the manager's custom rules. The check of the manager's current `alerts.json` returned no Suricata matches.
 
-The first genuine feed match is still pending. When OPNsense records one, compare the Suricata signature ID and timestamp with the corresponding Wazuh event. Review the existing match conditions for `100106` before drafting a broader rule. `ET Open/compromised` is a proposed next feed for alert-only review.
+The first genuine feed match is still pending. When OPNsense records one, compare the Suricata signature ID and timestamp with the corresponding Wazuh event. `100106` is not an unused candidate ID: the observed expansion-test match and the owner's configuration check establish use of that ID, but do not establish that the December 18 proposed general rule is deployed or that its broader matching conditions are validated. Inspect the actual existing rule before drafting any additional rule; select a verified unused custom ID if one is needed and preserve pilot `100105`. `ET Open/compromised` is a proposed next feed for alert-only review, not an implemented change in the resource assessment.
+
+## December 22 resource and retention baseline
+
+The [read-only infrastructure resource assessment](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) recorded VM 103's 4 vCPUs, 8 GiB configured RAM and 100 GiB virtual boot disk. The guest reported approximately 4.5 GiB available RAM, 28% root filesystem usage, 99–100% CPU idle and no active swapping during a short sample. `wazuh-manager`, `wazuh-indexer`, `wazuh-dashboard` and `filebeat` all reported `active`. This verifies the observed service states and capacity headroom, not alerting on a service failure or end-to-end ingestion completeness.
+
+The single-node indexer was yellow with all 74 primary shards active, seven replica shards unassigned, no pending tasks, JVM heap at 56% and filesystem usage at 31%. All nine daily alert indices (December 14–22, with December 22 partial) were green and open, holding 6,033 indexed documents and approximately 17.2 MB of alert index storage. Excluding the incomplete current date, the observed mean was 702 documents and approximately 1.96 MB per index date; the earliest date may also be partial. These are general alert-index counts and sizes, not IDS-specific counts or a future capacity guarantee.
+
+The ISM API returned zero policies and zero managed alert indices. Automated ISM retention/deletion is therefore not configured for the observed alert indices; alternative external/manual cleanup mechanisms were not assessed. Define an appropriate retention period and verify recovery before any deletion. Follow up separately on replica allocation reasons, Wazuh VM auto-start, off-host recovery and higher/longer workload capacity. No resource, index, detection, or retention settings were changed during baseline collection. The resource evidence is distinct from the detection observation review above; it does not establish genuine ET ingestion or authorization to deploy a new rule.
 
 ## File integrity monitoring
 
@@ -117,12 +125,13 @@ Set guest-specific targets for service configuration, deployment manifests, and 
 - [x] Verify OPNsense IoT IDS pilot alert ingestion (100105), including after a manager restart and during a routed client HTTPS check.
 - [x] Verify the historical IDS pilot match and expected decoded EVE fields in isolated Ruleset test; confirm a synthetic non-pilot sample parses but matches no alerting rule.
 - [x] Verify the IoT IDS expansion test in Wazuh (`100106`, level `3`) and review ET Open/botcc alert volume.
+- [x] Record the normal-operation Wazuh CPU, RAM, disk, service state, indexer and alert volume/retention baseline (December 22; [assessment and provisional thresholds](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md)).
 
-These are recorded successful tests of specific telemetry paths and rule conditions. The marker-based rules are pilots, not comprehensive detection of all malicious requests, tunnel failures, or IDS events. The IoT sensor is alert-only, not evidence of inline prevention. No other VLAN's IDS coverage is implied.
+The telemetry tests above verify specific paths and rule conditions; the separate resource assessment records current measurements. The marker-based rules are pilots, not comprehensive detection of all malicious requests, tunnel failures, or IDS events. The IoT sensor is alert-only, not evidence of inline prevention. No other VLAN's IDS coverage is implied.
 
 ### Pending validation
 
-- [ ] Review the existing `100106` match conditions and validate broader Suricata alert coverage. Deploy an additional rule if the broader coverage is still needed.
+- [ ] Review the existing `100106` match conditions and validate broader Suricata alert coverage. If an additional rule is still needed, use a verified unused ID, preserve `100105`, back up configuration and use a planned change/validation window.
 - [ ] Failed SSH and application logins; alert quality and benign baselines.
 - [ ] Blocked VLAN 81-to-Nextcloud/Servers/Management paths; distinguish permitted ingestion from forbidden SOC management access.
 - [ ] Approved agent/syslog delivery from remaining VMs and OPNsense log categories.
@@ -130,6 +139,6 @@ These are recorded successful tests of specific telemetry paths and rule conditi
 - [ ] File integrity changes to selected configuration files.
 - [ ] Docker lifecycle events, Wazuh service health, missing telemetry, failed refreshes, and tunnel interruption alerts.
 - [ ] Off-host backup and isolated restore of SOC configuration, custom rules/decoders, and agent enrollment recovery.
-- [ ] Measure Wazuh CPU, RAM, disk consumption, alert volume, and retention headroom on the deployed NucBox; document resource allocations and thresholds.
+- [ ] Define and validate alert-index retention and recovery strategy; investigate the seven unassigned replica shards and confirm the intended Wazuh VM auto-start configuration. Capture per-VM CPU history and re-measure capacity after workload expansion. No immediate resource increase recommended from the observed baseline alone.
 
 The [Attack Lab plan](../05_Attack_Lab_and_Detections/01_Attack_Lab_Plan.md) defines subsequent isolated tests; the [operations record](../06_Hardening_Backup_and_Operations/01_Hardening_Backup_and_Operations.md) tracks recovery and hardening.

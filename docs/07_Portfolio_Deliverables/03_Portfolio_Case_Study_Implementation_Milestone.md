@@ -6,7 +6,7 @@
 
 **Status:** Core network and four persistent VM roles deployed; initial SOC telemetry validated. Private media playback and broader operational/security validation remain open.
 
-This milestone builds on the [original planning case study](01_Portfolio_Case_Study_Planning_Milestone.md). It documents implemented systems and specific recorded tests, not an independently verified security certification.
+This milestone preserves its December 17 evidence cutoff; the [December 22 resource assessment](#december-22-2026-resource-baseline-addendum) below adds a later operational checkpoint. This milestone builds on the [original planning case study](01_Portfolio_Case_Study_Planning_Milestone.md). It documents implemented systems and specific recorded tests, not an independently verified security certification.
 
 ## Problem and approach
 
@@ -42,3 +42,17 @@ The design separates public projects, private files, media and monitoring into f
 - [December 17 progress and remaining validation](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md)
 
 The [December 17 external IPv4 assessment](../06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md) found direct WAN web ports filtered, verified OpenVPN access to Nextcloud from cellular, and confirmed that Wazuh alerted on repeated OPNsense scan blocks. Open deliverables include Omada Controller adoption/recovery, complete segmentation and Guest peer-isolation retests, Jellyfin NAS/media setup, further Wazuh log onboarding and retention checks, controlled Attack Lab exercises, and isolated off-host restore testing. Only sanitized lab evidence belongs in the public portfolio.
+
+## December 22, 2026 resource baseline addendum
+
+A subsequent read-only assessment documented infrastructure capacity under observed normal operation rather than a stress test or comprehensive availability benchmark.
+
+| Layer | Measured evidence |
+|---|---|
+| Virtualization | Proxmox host CPU generally below 0.5% in the day view; approximately 57% host RAM used with 13 GiB available and no swap usage. Three VMs running, with the media VM still stopped pending storage setup. |
+| SOC operations | Wazuh guest had approximately 4.5 GiB available RAM and all four core services active. All 74 indexer primary shards were active and the nine observed alert indices were green; seven replicas unassigned in a single-node yellow cluster. |
+| Firewall | Sampled OPNsense CPU and memory remained stable, with typical combined CPU utilization about 13–17%. |
+
+The [resource baseline and follow-up register](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) documents the evidence and limitations. No immediate capacity upgrade was indicated for ordinary sampled use. Alert retention, recovery and VM startup validation are still outstanding; peak capacity and complete event ingestion were not established. No automated remediation or service restart was part of the assessment.
+
+Separately, the [ET Open/botcc observation review](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md#et-openbotcc-observation-review) was completed with zero genuine botcc detections recorded; Wazuh showed test alerts, including the expansion test under `100106`. This does not demonstrate broad signature coverage or live ingestion of a genuine feed event.

@@ -1,6 +1,6 @@
 # Implementation Progress: Core Network and Pre-VLAN Preparation
 
-> The [December 16, 2026 implementation update](#december-16-2026-implementation-update) below is retained as a dated record. See the [December 17 progress and validation checkpoint](06_Progress_and_Validation_2026-12-17.md) for the consolidated project status.
+> Dated implementation updates below preserve the original September 22 snapshot. See the [December 17 progress and validation checkpoint](06_Progress_and_Validation_2026-12-17.md) for consolidated service and security validation and the [December 22 infrastructure resource baseline](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) for measured normal-operation capacity.
 
 > Historical snapshot from September 22. For the later completed stage and reviewed Parrot evidence, see the [September 23 Stage 3 completion record](04_Stage_3_Completion_2026-09-23.md).
 
@@ -195,7 +195,7 @@ Keep `/etc/kev-dashboard/compose.logging.yaml` in future KEV `web` and `tunnel` 
 - **IoT IDS.** The [December 17 pilot baseline](#december-17-2026-iot-ids-baseline) and [ET Open/botcc observation review](#iot-ids-et-openbotcc-observation-review) are complete. Follow up on the coverage gap found in the [December 18 rule validation](#december-18-2026-wazuh-suricata-rule-validation), correlate the first genuine feed alert in Wazuh, and evaluate `ET Open/compromised` as the next alert-only feed.
 - **SOC operations.** Extend log coverage to Proxmox and the private service VMs, then validate Docker lifecycle events, file integrity monitoring, log retention, and an off-host SOC configuration restore.
 - **Jellyfin.** Mount the NAS share, add the media library, and verify playback and isolation for approved Trusted and Media clients. [Jellyfin follow-up](../03_Docker_and_Public_Services/04_Jellyfin_Server_Plan.md)
-- **Network and recovery.** Finish the broader cross-zone and Guest peer-isolation tests, Omada Controller adoption and recovery validation, and the Proxmox restart and resource checks. Record the scope of the reported Nextcloud restore. [Deployment follow-up](05_NucBox_and_Service_Deployment_2026-12-09.md#remaining-work)
+- **Network and recovery.** Finish the broader cross-zone and Guest peer-isolation tests, Omada Controller adoption and recovery validation, and the Proxmox restart and supplemental peak-workload checks (the sampled resource baseline is recorded below). Record the scope of the reported Nextcloud restore. [Deployment follow-up](05_NucBox_and_Service_Deployment_2026-12-09.md#remaining-work)
 
 ## December 17, 2026 IoT IDS baseline
 
@@ -208,3 +208,19 @@ The owner confirmed the existing Suricata decoder and pilot rule configuration, 
 ## IoT IDS ET Open/botcc observation review
 
 The owner completed the VLAN 50 alert-only review. `ET Open/botcc` was enabled and loaded, Suricata recorded successful rule reloads, and the temporary expansion signature was disabled. OPNsense showed zero genuine botcc detections. The seven-day Threat Hunting review showed only test alerts, including the December 19 expansion test under rule `100106` at level `3`. The first genuine feed alert in Wazuh remains pending. [Wazuh monitoring plan](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md#et-openbotcc-observation-review)
+
+## December 22, 2026 infrastructure resource baseline
+
+The owner supplied read-only Proxmox, Wazuh and OPNsense configuration and utilization evidence during ordinary operation. All seven planned collection stages are represented; no stress tests, restarts or configuration changes were performed as part of the assessment.
+
+| Area | Observed result |
+|---|---|
+| Proxmox | CPU generally below 0.5% in the day view; host RAM 17.69/31.12 GiB used (approximately 57%) and about 13 GiB available; no swap use. Root storage approximately 10% used; local-lvm 13.8% used. Brief I/O-pressure peaks without sustained pressure. |
+| VM allocation | VM 100, VM 101 and VM 103 running (10 vCPUs, 16 GiB RAM allocated in total); VM 102 stopped. Only VM 100 has start-at-boot enabled. |
+| Wazuh guest | 99–100% CPU idle during a short sample; 4.5 GiB available RAM; root filesystem 28% used. Manager, indexer, dashboard and Filebeat active. |
+| Wazuh indexer | Single-node yellow cluster: all 74 primary shards active, seven replicas unassigned. Nine observed daily alert indices green. No ISM policies or managed alert indices returned. |
+| OPNsense | Stable sampled resource use; typical combined CPU utilization roughly 13–17% and representative historical free memory around 79%. Implausible temperature reading requires verification. |
+
+The measured resource headroom is sufficient for the sampled normal workload; no immediate capacity upgrade is indicated. Open operational work includes verified alert-index retention and recovery, VM startup dependencies and restart validation, separate backup coverage for Nextcloud's external data disk, firewall thermal reporting, and longer-duration/peak workload capacity checks. Active Wazuh services and available indices are not proof of complete event ingestion. See the [full resource assessment and follow-up register](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md).
+
+This resource assessment is distinct from the completed IoT IDS observation review above; the first genuine botcc alert and broader Wazuh rule coverage still require validation.
