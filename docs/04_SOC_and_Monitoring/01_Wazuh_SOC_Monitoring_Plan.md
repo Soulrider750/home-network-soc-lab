@@ -14,7 +14,7 @@ Wazuh shares physical hardware with the services it monitors, so a NucBox outage
 
 | Source | Recorded status | Remaining evidence |
 |---|---|---|
-| OPNsense | TCP filterlog and approved dashboard HTTPS event verified (100100); IoT VLAN 50 Suricata EVE JSON pilot delivered to Wazuh (100105) | Broader firewall allow/deny coverage, VPN connections, policy changes, broader IDS coverage |
+| OPNsense | TCP filterlog and approved dashboard HTTPS event verified (`100100`). IoT VLAN 50 Suricata pilot and expansion tests reached Wazuh (`100105` and `100106`). | Broader firewall allow/deny coverage, VPN connections, policy changes, broader IDS coverage, first genuine ET Open/botcc alert in Wazuh |
 | Omada Controller | Planned; controller adoption and log export not documented as complete | Adoption, administrator actions, controller health |
 | NucBox hypervisor | Planned onboarding; not verified | Host authentication, updates, VM lifecycle, configuration changes |
 | Public-projects VM | Test sudo event (5402); NGINX access/error events, KEV refresh success, KEV tunnel registration delivered through the Wazuh agent; selected rules verified | Broader Linux auth, Docker lifecycle, portfolio tunnel health, comprehensive failure and anomaly detection |
@@ -89,9 +89,17 @@ The pilot setup uses `/var/ossec/etc/decoders/opnsense_suricata_decoder.xml` on 
 
 **24-hour alert baseline verified.** From 15:00 on December 16 to 15:00 on December 17, 2026, OPNsense recorded five test alerts and zero routine alerts on VLAN 50. `IoT IDS pilot test` was the only enabled signature. The initial Threat Hunting searches for the selected window returned zero hits. A follow-up search around the OPNsense timestamp confirmed the routed KEV test under Wazuh rule `100105` at level `3`.
 
-**December 18 isolated decoder and rule validation.** The owner confirmed the historical pilot matched rule `100105` at level `3` and validated the expected Suricata EVE fields. A synthetic event derived from the pilot with changed signature text parsed successfully in Wazuh Ruleset test but matched no alerting rule. This demonstrates a coverage gap for the tested sample, not a missed genuine ET Open/botcc event. A general alert rule is proposed, not deployed; implementation is gated on completion of the IDS observation and checks. See the [December 18 rule validation record](02_Suricata_Rule_Validation_2026-12-18.md) for the candidate, acceptance criteria and rollback.
+**December 18 isolated decoder and rule validation.** The owner confirmed the historical pilot matched rule `100105` at level `3` and validated the expected Suricata EVE fields. A synthetic event derived from the pilot with changed signature text parsed successfully in Wazuh Ruleset test but matched no alerting rule. This demonstrates a coverage gap for the tested sample, not a missed genuine ET Open/botcc event. At the time, deployment of the proposed general alert rule was deferred until the observation period and prerequisite checks concluded. See the [December 18 rule validation record](02_Suricata_Rule_Validation_2026-12-18.md) for the candidate, acceptance criteria and rollback.
 
 Traffic switched directly between VLAN 50 devices may bypass the gateway sensor.
+
+### ET Open/botcc observation review
+
+The owner confirmed that VLAN 50 was in alert-only mode and `ET Open/botcc` was enabled and loaded. The feed showed a last update of December 19, 2026, and the Suricata log showed successful rule reloads. The temporary `IoT IDS expansion test` signature was disabled at the time of review.
+
+OPNsense showed only the December 19 test alerts and zero genuine botcc detections in the reviewed logs. A seven-day Wazuh Threat Hunting search showed only the Suricata test alerts. The December 19 expansion test appeared in both OPNsense and Threat Hunting, where it matched rule `100106` at level `3`. The owner confirmed the rule is present in the manager's custom rules. The check of the manager's current `alerts.json` returned no Suricata matches.
+
+The first genuine feed match is still pending. When OPNsense records one, compare the Suricata signature ID and timestamp with the corresponding Wazuh event. Review the existing match conditions for `100106` before drafting a broader rule. `ET Open/compromised` is a proposed next feed for alert-only review.
 
 ## File integrity monitoring
 
@@ -108,15 +116,17 @@ Set guest-specific targets for service configuration, deployment manifests, and 
 - [x] Verify KEV tunnel registration ingestion (100104) and post-test public HTTPS.
 - [x] Verify OPNsense IoT IDS pilot alert ingestion (100105), including after a manager restart and during a routed client HTTPS check.
 - [x] Verify the historical IDS pilot match and expected decoded EVE fields in isolated Ruleset test; confirm a synthetic non-pilot sample parses but matches no alerting rule.
+- [x] Verify the IoT IDS expansion test in Wazuh (`100106`, level `3`) and review ET Open/botcc alert volume.
 
 These are recorded successful tests of specific telemetry paths and rule conditions. The marker-based rules are pilots, not comprehensive detection of all malicious requests, tunnel failures, or IDS events. The IoT sensor is alert-only, not evidence of inline prevention. No other VLAN's IDS coverage is implied.
 
 ### Pending validation
 
-- [ ] Complete the ET Open/botcc observation and review OPNsense detections, then implement and validate the proposed broader Suricata alert rule. Genuine ET alert coverage remains unverified.
+- [ ] Review the existing `100106` match conditions and validate broader Suricata alert coverage. Deploy an additional rule if the broader coverage is still needed.
 - [ ] Failed SSH and application logins; alert quality and benign baselines.
 - [ ] Blocked VLAN 81-to-Nextcloud/Servers/Management paths; distinguish permitted ingestion from forbidden SOC management access.
 - [ ] Approved agent/syslog delivery from remaining VMs and OPNsense log categories.
+- [ ] Correlate the first genuine ET Open/botcc detection in OPNsense with Wazuh by signature ID and timestamp.
 - [ ] File integrity changes to selected configuration files.
 - [ ] Docker lifecycle events, Wazuh service health, missing telemetry, failed refreshes, and tunnel interruption alerts.
 - [ ] Off-host backup and isolated restore of SOC configuration, custom rules/decoders, and agent enrollment recovery.
