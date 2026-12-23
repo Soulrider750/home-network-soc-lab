@@ -1,6 +1,6 @@
 # Wazuh SOC Monitoring Plan and Implementation Status
 
-**Status as of December 22, 2026: deployed; selected onboarding and detection pilots verified; observed-workload resource baseline recorded.** Wazuh is no longer a planned-only workload. The record below preserves implemented configuration and recorded live tests; it is not an assertion that every planned telemetry source, isolation control, or recovery path has been validated. See the [December 17 progress checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md) and [December 22 infrastructure resource baseline](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md).
+**Status as of December 23, 2026: deployed; selected onboarding and detection pilots verified; observed-workload resource baseline and interim off-host backup recorded.** Wazuh is no longer a planned-only workload. The record below preserves implemented configuration and recorded live tests; it is not an assertion that every planned telemetry source, isolation control, or recovery path has been validated. See the [December 17 progress checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md) and [December 22 infrastructure resource baseline](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md).
 
 ## Purpose and placement
 
@@ -97,9 +97,15 @@ Traffic switched directly between VLAN 50 devices may bypass the gateway sensor.
 
 In the December 22 review, the owner confirmed that VLAN 50 was in alert-only mode and `ET Open/botcc` was enabled and loaded. The feed showed a last update of December 19, 2026, and the Suricata log showed successful rule reloads. The temporary `IoT IDS expansion test` signature was disabled at the time of review.
 
-OPNsense showed only the December 19 test alerts and zero genuine botcc detections in the reviewed logs. A seven-day Wazuh Threat Hunting search showed only the Suricata test alerts. The December 19 expansion test appeared in both OPNsense and Threat Hunting, where it matched rule `100106` at level `3`. The owner confirmed the rule is present in the manager's custom rules. The check of the manager's current `alerts.json` returned no Suricata matches.
+OPNsense showed test alerts and zero genuine botcc detections in the logs reviewed on December 22. A seven-day Wazuh Threat Hunting search showed only the Suricata test alerts. The expansion test appeared in both OPNsense and Threat Hunting, where it matched rule `100106` at level `3`. December 23 screenshots resolve the event date as December 18, rather than the December 19 archived log selection date. The owner confirmed the rule is present in the manager's custom rules. The check of the manager's current `alerts.json` returned no Suricata matches.
 
-The first genuine feed match is still pending. When OPNsense records one, compare the Suricata signature ID and timestamp with the corresponding Wazuh event. `100106` is not an unused candidate ID: the observed expansion-test match and the owner's configuration check establish use of that ID, but do not establish that the December 18 proposed general rule is deployed or that its broader matching conditions are validated. Inspect the actual existing rule before drafting any additional rule; select a verified unused custom ID if one is needed and preserve pilot `100105`. `ET Open/compromised` is a proposed next feed for alert-only review, not an implemented change in the resource assessment.
+The first genuine feed match is still pending. When OPNsense records one, compare the Suricata signature ID and timestamp with the corresponding Wazuh event. Rule `100106` is occupied and its actual scoped conditions are now documented below; preserve it and pilot rule `100105`. The December 22 resource assessment did not establish activation of `ET Open/compromised`; the December 23 feed screen confirms both botcc and compromised enabled with current update timestamps.
+
+### December 23 rule and observation validation
+
+The manager's custom rule files confirm `100105` matches the pilot signature and `100106` matches non-pilot alert events from the designated firewall source and monitored IoT interface. Both rules are level 3; the matching threshold is configured at level 3. The existing decoder parses Suricata JSON syslog. The operator reported a successful synthetic ET COMPROMISED-style positive test and all five negative controls behaved as expected. This supplements, rather than replaces, earlier live test evidence.
+
+A widened December 16–23 Wazuh dashboard query returned five Suricata events (four pilot matches and one expansion match); the December 18 paired pilot/expansion records correlate with OPNsense. The reviewed archived OPNsense bucket contains seven test alerts; the more recent bucket shows no detections. No genuine feed match was identified. The absence of detections in the review is not proof of absence of threats or complete telemetry. Suricata reported 3,009,892 captured packets and zero drops in one pre-restart log summary; later capture counters reset and advanced following engine restart. The updated evidence is detailed in the [rule validation record](02_Suricata_Rule_Validation_2026-12-18.md).
 
 ## December 22 resource and retention baseline
 
@@ -126,19 +132,21 @@ Set guest-specific targets for service configuration, deployment manifests, and 
 - [x] Verify the historical IDS pilot match and expected decoded EVE fields in isolated Ruleset test; confirm a synthetic non-pilot sample parses but matches no alerting rule.
 - [x] Verify the IoT IDS expansion test in Wazuh (`100106`, level `3`) and review ET Open/botcc alert volume.
 - [x] Record the normal-operation Wazuh CPU, RAM, disk, service state, indexer and alert volume/retention baseline (December 22; [assessment and provisional thresholds](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md)).
+- [x] Inspect the active custom-rule conditions, confirm historical matches for both pilot and expansion signatures, and complete the operator-reported synthetic positive and five negative controls (December 23).
+- [x] Archive Wazuh configuration; create an encrypted off-host VM backup containing it, verify its checksum and confirm the four services are active after backup (December 23; [backup validation](../06_Hardening_Backup_and_Operations/04_Interim_Backup_Validation_2026-12-23.md)).
 
 The telemetry tests above verify specific paths and rule conditions; the separate resource assessment records current measurements. The marker-based rules are pilots, not comprehensive detection of all malicious requests, tunnel failures, or IDS events. The IoT sensor is alert-only, not evidence of inline prevention. No other VLAN's IDS coverage is implied.
 
 ### Pending validation
 
-- [ ] Review the existing `100106` match conditions and validate broader Suricata alert coverage. If an additional rule is still needed, use a verified unused ID, preserve `100105`, back up configuration and use a planned change/validation window.
+- [ ] Observe actual feed alerts, compare alert volume and scope, and validate any future rule expansion in an approved change window; preserve `100105` and `100106`.
 - [ ] Failed SSH and application logins; alert quality and benign baselines.
 - [ ] Blocked VLAN 81-to-Nextcloud/Servers/Management paths; distinguish permitted ingestion from forbidden SOC management access.
 - [ ] Approved agent/syslog delivery from remaining VMs and OPNsense log categories.
 - [ ] Correlate the first genuine ET Open/botcc detection in OPNsense with Wazuh by signature ID and timestamp.
 - [ ] File integrity changes to selected configuration files.
 - [ ] Docker lifecycle events, Wazuh service health, missing telemetry, failed refreshes, and tunnel interruption alerts.
-- [ ] Off-host backup and isolated restore of SOC configuration, custom rules/decoders, and agent enrollment recovery.
+- [ ] Verify independent extraction of the embedded configuration archive and test isolated SOC restoration, custom rule/decoder recovery, agent enrollment, and index-data recovery.
 - [ ] Define and validate alert-index retention and recovery strategy; investigate the seven unassigned replica shards and confirm the intended Wazuh VM auto-start configuration. Capture per-VM CPU history and re-measure capacity after workload expansion. No immediate resource increase recommended from the observed baseline alone.
 
 The [Attack Lab plan](../05_Attack_Lab_and_Detections/01_Attack_Lab_Plan.md) defines subsequent isolated tests; the [operations record](../06_Hardening_Backup_and_Operations/01_Hardening_Backup_and_Operations.md) tracks recovery and hardening.

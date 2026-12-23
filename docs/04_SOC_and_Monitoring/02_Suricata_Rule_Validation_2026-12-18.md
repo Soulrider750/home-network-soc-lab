@@ -1,8 +1,8 @@
 # Wazuh Suricata Rule Validation
 
-**Home Network and SOC Lab** | December 18, 2026; follow-up December 22, 2026
+**Home Network and SOC Lab** | December 18, 2026; follow-ups December 22–23, 2026
 
-**Status:** December 18 decoder and existing pilot rule validated; broader alert rule was proposed, not deployed at the time of that test. December 22 review confirms `100106` is already present for an expansion-test match; the actual broader rule coverage and genuine ET ingestion remain unverified.
+**Status:** December 18 decoder and existing pilot rule validated; a broader candidate was proposed but not deployed at that validation. December 23 inspection and operator-reported isolated tests establish existing scoped rule `100106` behavior, with historical live test corroboration. Genuine feed-event correlation and broader sensor coverage remain unverified.
 
 **Environment:** Wazuh 4.14.11 on VM 103 (VLAN 70); OPNsense Suricata alert-only IDS pilot on IoT VLAN 50.
 
@@ -44,11 +44,11 @@ This rule is intended to cover general Suricata alerts while excluding the signa
 
 ## December 22 follow-up: observation and resource baseline
 
-The [ET Open/botcc observation review](01_Wazuh_SOC_Monitoring_Plan.md#et-openbotcc-observation-review) records the owner's completed alert-only VLAN 50 review: ET Open/botcc was enabled and loaded; the temporary expansion signature was disabled at review; OPNsense showed December 19 test alerts and zero genuine botcc detections in the reviewed logs. Seven-day Threat Hunting results showed the test alerts only. The December 19 expansion test was recorded in both OPNsense and Wazuh, where it matched rule `100106` at level 3; the owner confirmed that rule exists in the manager's custom rules. The manager's current `alerts.json` check returned no Suricata matches. This is evidence of a scoped expansion-test match, not confirmation that the general XML candidate above was installed or that every genuine ET-style event maps to that rule. Genuine ET Open/botcc end-to-end validation remains open until a genuine match is available and correlated.
+The [ET Open/botcc observation review](01_Wazuh_SOC_Monitoring_Plan.md#et-openbotcc-observation-review) records the owner's completed alert-only VLAN 50 review: ET Open/botcc was enabled and loaded; the temporary expansion signature was disabled at review; OPNsense showed test alerts and zero genuine botcc detections in the reviewed logs. Seven-day Threat Hunting results showed the test alerts only. The expansion test was recorded in both OPNsense and Wazuh, where it matched rule `100106` at level 3 (December 23 screenshots clarify the actual alert date was December 18; December 19 is the archived log selection date); the owner confirmed that rule exists in the manager's custom rules. The manager's current `alerts.json` check returned no Suricata matches. This is evidence of a scoped expansion-test match, not confirmation that the general XML candidate above was installed or that every genuine ET-style event maps to that rule. Genuine ET Open/botcc end-to-end validation remains open until a genuine match is available and correlated.
 
 The [December 22 infrastructure resource utilization baseline](../06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) separately recorded the Wazuh core services active, no apparent normal-workload CPU/memory bottleneck, a yellow single-node cluster with all 74 primary shards assigned, and nine green alert indices holding approximately 17.2 MB. No ISM retention policy was visible or applied to those indices. These read-only results establish resource headroom under the observed workload, not IDS detection coverage, the cause of a missing alert, or authorization for configuration/retention changes. The resource assessment did not independently establish the observation closure; the completed observation review is documented separately above.
 
-## Deployment gate — December 19 plan, December 22 status
+## Historical deployment gate — December 19 plan, December 22 status
 
 The original deployment gate required operator confirmation that the ET Open/botcc observation window had ended and prior checks were complete. The December 22 review records the observation results, but a broader rule still requires inspection of existing match conditions, an approved change window, and the validation evidence below. The baseline did not perform remediation or deploy a rule.
 
@@ -62,6 +62,21 @@ The original deployment gate required operator confirmation that the ET Open/bot
 
 **Rollback:** If validation or service health fails, remove or restore the new custom rule file from the pre-change backup, validate configuration, restart the manager in the planned change window, and confirm the original pilot and ordinary ingestion still work. Preserve evidence of any failure.
 
+## December 23 follow-up: existing scoped rule confirmed
+
+The manager custom rule files and decoder were inspected without adding another rule. The manager was active following the recorded file update; the log alert threshold is 3 and the expected TCP syslog listener was present. Existing `100105` is a level-3 pilot-signature rule. Existing `100106` is a level-3 scoped non-pilot alert rule using the Suricata decoder, designated firewall log source, IoT sensor interface, alert event type and a pilot-signature exclusion. The historical unscoped candidate above is **not** the current rule definition and must not be installed as written.
+
+| Evidence | December 23 result |
+|---|---|
+| Historical live alerts | Widened December 16–23 Wazuh search returned five events: four pilot matches under `100105`, one expansion match under `100106`. The December 18 paired alerts were present in OPNsense and Wazuh. |
+| OPNsense archived and later alert views | Seven historical test alerts in the reviewed archived bucket; the later bucket contained zero alerts. Two older OPNsense pilot events were not shown in the widened Wazuh filter; the reason is not established. |
+| Synthetic controls | Operator reported the ET COMPROMISED-style positive matched `100106`, and all five negative controls behaved as expected. These are synthetic ruleset/API tests, not genuine threat activity or fresh end-to-end ingestion. |
+| Feed status | ET Open/botcc and ET Open/compromised were visibly enabled and showed December 23 updates. No genuine feed alert was identified in the review. |
+| Sensor health | The recorded pre-restart Suricata log summary showed 3,009,892 captured packets and zero drops; packet counters reset and resumed after an engine restart. This is an observed sample, not proof of uninterrupted zero-loss capture. |
+| SOC service health | Manager, indexer, dashboard and Filebeat were active both in initial and post-backup checks. |
+
+**Disposition:** scoped test validation complete. Keep the currently functioning pilot and non-pilot rules; the December 18 proposal is superseded for this tested scope. No new Wazuh rule is needed solely to reproduce the tested conditions. A genuine ET Open alert still needs correlation in OPNsense and Wazuh by signature identifier and timestamp; any rule or sensor expansion requires fresh scope and verification. Keep IDS alert-only; this checkpoint does not verify IPS or traffic switched locally within a VLAN. A quiet current log/bucket cannot establish the absence of threats or rule effectiveness under all conditions.
+
 ## References
 
 - [Wazuh SOC and monitoring plan](01_Wazuh_SOC_Monitoring_Plan.md)
@@ -72,4 +87,4 @@ The original deployment gate required operator confirmation that the ET Open/bot
 - [Wazuh 4.14: analysisd configuration validation](https://documentation.wazuh.com/4.14/user-manual/reference/daemons/wazuh-analysisd.html)
 - [Wazuh 4.14: Alert logging settings](https://documentation.wazuh.com/4.14/user-manual/reference/ossec-conf/alerts.html)
 
-**Publication scope:** This record preserves the December 18 isolated validation and historical rule proposal, plus the December 22 observation and resource follow-up. It documents a live scoped expansion-test match under existing rule `100106`, not deployment of the historical general rule or proof of genuine ET alert coverage. No automatic remediation was performed.
+**Publication scope:** This record preserves historical December 18 and 22 evidence and the December 23 validation of the existing scoped rule. Historical work items above are preserved as a record of earlier planning, not an instruction to deploy the candidate now. No genuine ET alert coverage, new Wazuh rule deployment or automatic remediation is asserted.

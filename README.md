@@ -9,6 +9,8 @@
 >
 > **December 22 update:** The VLAN 50 ET Open/botcc observation review is complete; no genuine botcc detections were recorded, and the expansion test matched existing Wazuh rule `100106`. Broader coverage and the first genuine feed correlation remain unverified. The [infrastructure resource baseline](docs/06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) is established for sampled normal operation. No immediate capacity upgrade is indicated; retention, startup and recovery, and peak-load testing remain open.
 
+> **December 23 update:** Reconciled the historical Suricata test alerts, inspected existing scoped rule `100106`, and confirmed operator-reported synthetic positive and negative controls. Genuine feed-event correlation remains pending. Completed an encrypted, off-host interim backup of the Proxmox host configuration and all four VM system disks, verified archive checksums, removed the temporary backup-access exception, and confirmed expected service health. Embedded application archives and isolated restoration remain to be verified. See the [December 23 validation checkpoint](docs/00_Project_Overview/07_Progress_and_Validation_2026-12-23.md) and [interim backup record](docs/06_Hardening_Backup_and_Operations/04_Interim_Backup_Validation_2026-12-23.md).
+
 ## Project summary
 
 ![Logical topology and recorded deployment status, December 17, 2026](assets/diagrams/logical_topology_2026-12-17.png)
@@ -63,7 +65,7 @@ Wazuh is deployed on VLAN 70. The December 16 implementation record shows end-to
 
 The encrypted public tunnels are not a source of HTTP request plaintext at OPNsense; origin and application telemetry provide that visibility. Proxmox and private-service log onboarding, Docker lifecycle events, file-integrity monitoring, retention, alert quality, and off-host SOC recovery remain open. See the [Wazuh monitoring record](docs/04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md).
 
-The deployed VMs share the NucBox's physical failure risk. The owner reported a tested Nextcloud restore and off-host backup copies. Automated network backups are deferred. The December 22 read-only baseline found no sustained CPU, memory or I/O bottlenecks; Wazuh had approximately 4.5 GiB available RAM and all four core services active. The single-node indexer was yellow with all primary shards active; all nine alert indices were green, but no Index State Management (ISM) retention policy was configured in the returned evidence. Only VM 100 had automatic startup enabled; Nextcloud's externally attached data disk was excluded from VM backups. Validate startup dependencies, independent data recovery, retention, per-workload/peak utilization and Jellyfin transcoding before further expansion. A later ThinkCentre could host the Public Projects VM while retaining its VLAN 81 policy and public hostnames after a verified cutover.
+The deployed VMs share the NucBox's physical failure risk. A December 23 manual backup run produced encrypted off-host copies of the four VM system disks and core hypervisor configuration. Nextcloud application/user-data and Wazuh configuration archives are embedded in their respective VM backups; standalone extraction and recovery remain unverified. The earlier Nextcloud restore was owner-reported at the December 9 checkpoint; current disaster recovery is not fully validated. Automated backups are deferred. The December 22 read-only baseline found no sustained CPU, memory or I/O bottlenecks; Wazuh had approximately 4.5 GiB available RAM and all four core services active. The single-node indexer was yellow with all primary shards active; all nine alert indices were green, but no Index State Management (ISM) retention policy was configured in the returned evidence. Only VM 100 had automatic startup enabled; Nextcloud's externally attached data disk was excluded from VM backups. Validate startup dependencies, independent data recovery, retention, per-workload/peak utilization and Jellyfin transcoding before further expansion. A later ThinkCentre could host the Public Projects VM while retaining its VLAN 81 policy and public hostnames after a verified cutover.
 
 ## Stage 3 network cutover
 
@@ -107,6 +109,8 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [x] Validate routed IoT HTTPS alert delivery from OPNsense Suricata to Wazuh (alert-only pilot)
 - [x] Establish the [normal-operation infrastructure resource baseline](docs/06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) for Proxmox, Wazuh and OPNsense, including current alert-index retention status
 - [x] Complete the VLAN 50 ET Open/botcc observation review and compare available Wazuh evidence; test alerts only, with no genuine feed detection recorded
+- [x] Inspect the existing scoped Wazuh rule `100106`, reconcile historical pilot and expansion alerts, and complete the operator-reported synthetic positive/negative controls
+- [x] Create encrypted off-host interim host-configuration and four VM disk backups; verify five archive checksums, remove temporary access, and complete post-backup health checks
 - [x] Record an [off-network IPv4 WAN baseline](docs/06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md), reconcile WAN rules and port forwards, and verify VPN access and scan-block alerting
 
 ### Still to implement and verify
@@ -115,12 +119,12 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [ ] Adopt switch/AP into the Omada Controller during a separate change and repeat trunk, SSID, DHCP, management, and isolation tests
 - [ ] Mount the Jellyfin NAS share, add media libraries, and test approved-client playback and isolation
 - [ ] Extend Wazuh onboarding to Proxmox and private VMs; validate additional logs, file integrity, retention, alert tuning and off-host recovery
-- [ ] Review the existing Wazuh expansion-test rule 100106 and validate broader Suricata rule coverage without changing the validated pilot 100105; correlate the first genuine feed alert and measure alert volume before expanding sensor coverage
+- [ ] Correlate the first genuine feed alert in OPNsense and Wazuh, measure alert volume, and validate any further sensor or rule expansion before deployment; preserve pilot rule 100105 and scoped rule 100106
 - [ ] Complete broader cross-zone denials, Guest peer isolation and post-change logging checks
 - [ ] Validate external IPv6 exposure if globally routed addresses are in use
 - [ ] Review segmentation for non-personal managed devices; no new zone or policy is confirmed
 - [ ] Run authorized Attack Lab tests and capture sanitized evidence
-- [ ] Document the reported Nextcloud restore scope, verify independent backup/recovery of its external data disk, and verify broader off-host recovery
+- [ ] Extract and validate embedded application/configuration archives off-host; document the reported Nextcloud restore scope, test matched application/database/user-data recovery and isolated VM restoration, and establish backup rotation and retention
 - [ ] Verify firewall thermal telemetry and packet-drop statistics, and monitor brief host I/O-pressure spikes
 
 ## Documentation
@@ -133,6 +137,7 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [Stage 3 Completion — September 23, 2026](docs/00_Project_Overview/04_Stage_3_Completion_2026-09-23.md)
 - [NucBox and Service Deployment — December 9, 2026](docs/00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md)
 - [Progress and Validation — December 17, 2026](docs/00_Project_Overview/06_Progress_and_Validation_2026-12-17.md)
+- [Progress and Validation — December 23, 2026](docs/00_Project_Overview/07_Progress_and_Validation_2026-12-23.md)
 
 ### Network design
 
@@ -161,6 +166,7 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 - [Hardening, Backup, and Operations](docs/06_Hardening_Backup_and_Operations/01_Hardening_Backup_and_Operations.md)
 - [WAN Attack-Surface Validation — December 17, 2026](docs/06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md)
 - [Infrastructure Resource Utilization Baseline — December 22, 2026](docs/06_Hardening_Backup_and_Operations/03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md)
+- [Interim Backup Validation — December 23, 2026](docs/06_Hardening_Backup_and_Operations/04_Interim_Backup_Validation_2026-12-23.md)
 - [Management VLAN Access Troubleshooting — September 23, 2026](docs/06_Hardening_Backup_and_Operations/incidents/2026-09-23-mgmt-to-legacy-management-access.md)
 - [Planning Milestone](docs/07_Portfolio_Deliverables/01_Portfolio_Case_Study_Planning_Milestone.md)
 - [Implementation Milestone](docs/07_Portfolio_Deliverables/03_Portfolio_Case_Study_Implementation_Milestone.md)

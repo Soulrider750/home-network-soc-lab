@@ -35,7 +35,7 @@ Running VMs had 10 vCPUs and 16 GiB RAM configured; all four together account fo
 
 The three running VMs' host-side memory footprints were approximately 2.90, 4.05 and 8.06 GiB respectively (~15.01 GiB combined, including virtualization overhead). Reported CPU, I/O and memory pressure fields and failed/invalid disk operation counters were zero at capture. VM 101 and 103 have fixed RAM allocations. Long-duration per-VM CPU utilization and peak workloads were not assessed. VM 102 remained stopped.
 
-Nextcloud also has an approximately 2 TB external data disk, configured with `backup=0` (excluded from its VM backup). Independent backup/recovery coverage for that data requires verification, separate from the previously reported restore.
+Nextcloud also has an approximately 2 TB external data disk, configured with `backup=0` (excluded from its VM backup). Independent backup/recovery coverage for that data requires verification, separate from the previously reported restore. **Later update (December 23):** a cold application/database/user-data archive was created and is embedded in an encrypted off-host VM backup. Independent extraction and restoration remain untested; the December 22 resource measurements are unchanged. See the [interim backup validation](04_Interim_Backup_Validation_2026-12-23.md).
 
 ## Wazuh guest and services
 

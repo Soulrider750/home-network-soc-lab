@@ -1,6 +1,6 @@
 # Hardening, Backup, and Operations Status and Plan
 
-The [December 9 deployment checkpoint](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) records the completed OPNsense exports, checksum-verified pre-migration archives, and the owner-reported Nextcloud restore. The [December 17 current progress checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md) adds the December 11 KEV release and the validated SOC/IDS pilots. The [December 22 infrastructure resource baseline](03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) establishes current normal-operation resource measurements on the Proxmox host, Wazuh VM and indexer, and OPNsense. The restore scope, automated network backups, and full-host recovery remain open.
+The [December 9 deployment checkpoint](../00_Project_Overview/05_NucBox_and_Service_Deployment_2026-12-09.md) records the completed OPNsense exports, checksum-verified pre-migration archives, and the owner-reported Nextcloud restore. The [December 17 current progress checkpoint](../00_Project_Overview/06_Progress_and_Validation_2026-12-17.md) adds the December 11 KEV release and the validated SOC/IDS pilots. The [December 22 infrastructure resource baseline](03_Infrastructure_Resource_Utilization_Baseline_2026-12-22.md) establishes current normal-operation resource measurements on the Proxmox host, Wazuh VM and indexer, and OPNsense. The [December 23 interim backup validation](04_Interim_Backup_Validation_2026-12-23.md) records manual encrypted off-host storage of core hypervisor configuration and all four VM system disks. Restore tests, standalone extraction of embedded application archives, and backup automation remain open.
 
 ## Recorded security and recovery milestones
 
@@ -13,6 +13,7 @@ The [December 9 deployment checkpoint](../00_Project_Overview/05_NucBox_and_Serv
 | KEV December 11 application security audit | The retained application audit reported six medium and four low findings; no high or critical issue was established within its assessed scope. Effective firewall, Proxmox, guest/Docker runtime, Cloudflare settings and deployed image digests were not fully validated. Track findings to documented remediation or acceptance; do not infer that the entire network is secure. |
 | SOC monitoring | Wazuh VM, OPNsense filterlog, VM 100 sudo, NGINX access/error pilots, KEV tunnel and refresh success alerts, and alert-only IoT IDS ingestion have recorded live tests. Full onboarding, health/failure alerts, retention and isolated recovery tests remain open. See [SOC monitoring](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md). |
 | December 22 resource baseline | Proxmox, the Wazuh VM/indexer, and OPNsense showed headroom during sampled normal operation. All four Wazuh services were active; indexer primary shards were assigned. No peak-load or recovery test was conducted. The nine observed alert indices had no replicas, and no ISM policy was reported. |
+| December 23 interim backup | AES-256 encrypted off-host core host-configuration and four VM disk backups; all five SHA-256 checks passed. Individual VMA validation was operator-reported. Temporary SSH access was removed and a block reconfirmed; intended service states verified. The separate Nextcloud and Wazuh application/configuration archives are nested in their VM backups, not standalone recovery copies. Isolated recovery not yet tested. |
 
 ## Infrastructure hardening
 
@@ -43,9 +44,11 @@ The Omada Controller container's resource allocation and compatibility remain to
 | SOC VM | Wazuh configuration, rules, and retention/rebuild plan; size log backups deliberately |
 | Documentation and sanitized evidence | Versioned repository plus separate recovery copy |
 
-Use a separate encrypted USB drive or NAS for off-host copies; confirm capacity against Nextcloud data, media, and Wazuh retention. Maintain an additional offline/off-site copy for critical data. A VM snapshot alone is not an application-consistent or off-host backup. Backup frequency, retention, and acceptable data loss are decisions to confirm after measurement; do not describe backups as automated until implemented.
+Interim encrypted archives currently reside on a separate administrative workstation; the backup run was manual. The intended longer-term storage is a NAS for routine backups and a separate encrypted USB drive for cold copies. Confirm capacity against Nextcloud data, media, and Wazuh retention. Maintain an additional offline/off-site copy for critical data. A VM snapshot alone is not an application-consistent or off-host backup. Backup frequency, retention, and acceptable data loss are decisions to confirm after measurement; do not describe backups as automated until implemented.
 
 ## Restore and acceptance tests
+
+The interim run does not satisfy these tests. Verify extraction of both embedded archives against the privately recorded original digests; retain the originals until independently extracted and tested. The current VM backup does not include the externally attached Nextcloud user-data disk itself; the embedded cold archive is its interim recovery source.
 
 - Restore one guest from off-host backup onto isolated storage and verify its assigned VLAN.
 - Restore the Omada Controller configuration and verify switch/AP adoption and management access without changing client VLAN policy.
