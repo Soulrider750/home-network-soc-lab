@@ -11,6 +11,8 @@
 
 > **December 23 update:** Reconciled the historical Suricata test alerts, inspected existing scoped rule `100106`, and confirmed operator-reported synthetic positive and negative controls. Genuine feed-event correlation remains pending. Completed an encrypted, off-host interim backup of the Proxmox host configuration and all four VM system disks, verified archive checksums, removed the temporary backup-access exception, and confirmed expected service health. Embedded application archives and isolated restoration remain to be verified. See the [December 23 validation checkpoint](docs/00_Project_Overview/07_Progress_and_Validation_2026-12-23.md) and [interim backup record](docs/06_Hardening_Backup_and_Operations/04_Interim_Backup_Validation_2026-12-23.md).
 
+> **December 23 portfolio update:** Promoted the updated static portfolio, verified the transfer checksum and pre-change backup, and confirmed the public site was live and navigable. The owner verified removal of the temporary transfer access, including its firewall exception and service, and disabled the pre-existing SSH socket listener. See the [portfolio deployment and validation record](docs/03_Docker_and_Public_Services/05_Portfolio_Update_and_Validation_2026-12-23.md).
+
 ## Project summary
 
 ![Logical topology and recorded deployment status, December 17, 2026](assets/diagrams/logical_topology_2026-12-17.png)
@@ -19,7 +21,7 @@ This project uses a segmented home network for public cybersecurity portfolio se
 
 | NucBox VM | Workloads | VLAN | Status and access |
 |---|---|---:|---|
-| **Public Projects · VM 100** | CISA KEV dashboard, personal portfolio, NGINX, Cloudflare Tunnel connectors | **81** Public-project DMZ | Deployed. Separate outbound tunnels; KEV v0.10.0 on December 11; public NGINX logging verified in Wazuh. |
+| **Public Projects · VM 100** | CISA KEV dashboard, personal portfolio, NGINX, Cloudflare Tunnel connectors | **81** Public-project DMZ | Deployed. Separate outbound tunnels; KEV v0.10.0 on December 11; portfolio content updated and operator-validated December 23; public NGINX logging verified in Wazuh. |
 | **Nextcloud · VM 101** | Nextcloud, MariaDB, Redis, and Caddy | **80** Nextcloud app zone | Deployed. HTTPS from Trusted and through the dedicated Nextcloud VPN. |
 | **Media/internal services · VM 102** | Jellyfin | **30** Servers | Initial private login tested. VM stopped and media library empty pending NAS storage. |
 | **SOC · VM 103** | Wazuh 4.14.11 manager, indexer, and dashboard | **70** SOC | Deployed. Approved dashboard access and selected log sources verified; broader coverage and recovery remain open. |
@@ -155,6 +157,7 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 
 - [NucBox Four-VM Host Plan](docs/03_Docker_and_Public_Services/01_NucBox_Docker_Host_Plan.md)
 - [Public Projects and Cloudflare Tunnel](docs/03_Docker_and_Public_Services/02_NGINX_Reverse_Proxy_and_Public_Services.md)
+- [Portfolio Deployment and Validation — December 23, 2026](docs/03_Docker_and_Public_Services/05_Portfolio_Update_and_Validation_2026-12-23.md)
 - [Nextcloud Server Plan](docs/03_Docker_and_Public_Services/03_Nextcloud_Server_Plan.md)
 - [Jellyfin Server Plan](docs/03_Docker_and_Public_Services/04_Jellyfin_Server_Plan.md)
 

@@ -47,6 +47,10 @@ The [SOC monitoring record](../04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Pla
 
 Retain the documented KEV logging override across future deployments for the web and tunnel Compose services, and verify effective configuration and journald tags after recreation. The verified alerts establish the tested log and detection paths, not complete public-application or system telemetry coverage. Continue checking scheduled refresh results and published metadata, and expand monitoring to additional event sources.
 
+## Portfolio content deployment and validation — December 23, 2026
+
+The updated static portfolio was deployed to its existing origin. The owner confirmed a matching transfer checksum, pre-change backup, successful deployment and navigable public site; temporary transfer access and matching firewall states were removed, and the pre-existing SSH socket listener was disabled and checked. The release did not require a different origin, tunnel, Compose configuration, or KEV application update. See the [portfolio deployment and validation record](05_Portfolio_Update_and_Validation_2026-12-23.md) for the scoped procedure, evidence, and remaining limitations.
+
 ## Network policy
 
 - No inbound WAN port forward is required for the KEV dashboard or portfolio when served exclusively through the tunnel. A static public IP is not a dependency for these sites.
