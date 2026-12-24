@@ -165,6 +165,7 @@ See the [September 22 progress report](docs/00_Project_Overview/03_Implementatio
 
 - [Wazuh SOC Monitoring and Validation](docs/04_SOC_and_Monitoring/01_Wazuh_SOC_Monitoring_Plan.md)
 - [Suricata Rule Validation — December 18, 2026](docs/04_SOC_and_Monitoring/02_Suricata_Rule_Validation_2026-12-18.md)
+- [SOC Investigation — Blocked Outbound Firefox Communication (December 24, 2026)](docs/04_SOC_and_Monitoring/03_SOC_Investigation_Firefox_Outbound_Block_2026-12-24.md)
 - [Attack Lab Plan](docs/05_Attack_Lab_and_Detections/01_Attack_Lab_Plan.md)
 - [Hardening, Backup, and Operations](docs/06_Hardening_Backup_and_Operations/01_Hardening_Backup_and_Operations.md)
 - [WAN Attack-Surface Validation — December 17, 2026](docs/06_Hardening_Backup_and_Operations/02_WAN_Attack_Surface_Validation_2026-12-17.md)
